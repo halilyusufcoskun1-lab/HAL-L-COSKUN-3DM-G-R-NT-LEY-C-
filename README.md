@@ -1,4 +1,4 @@
-[OKU-BENI.txt](https://github.com/user-attachments/files/36723482/OKU-BENI.txt)
+[OKU-BENI.txt](https://github.com/user-attachments/files/36723901/OKU-BENI.txt)
 HALİL COŞKUN 3DM - CAD GÖRÜNTÜLEYİCİ
 PROGRAMIN BAŞTAN SONA KULLANIM KILAVUZU
 ==========================================================
@@ -6,12 +6,12 @@ PROGRAMIN BAŞTAN SONA KULLANIM KILAVUZU
 UYGULAMA ADRESİ (HERKES BU ADRESİ KULLANIR, HİÇ DEĞİŞMEZ)
 https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html
 
-SON SÜRÜM LİNKİ (v61, eski sürüm gelirse bunu aç)
-https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=62
+SON SÜRÜM LİNKİ (v62, eski sürüm gelirse bunu aç)
+https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=63
 
 Telefonda: bu adresi Safari'de aç > Paylaş > "Ana Ekrana Ekle".
 Bilgisayarda: adresi Edge/Chrome'da aç, sık kullanılanlara ekle.
-Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v61).
+Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v62).
 
 İÇİNDEKİLER
  1  Telefonda kullanım ve ana ekran kutuları
@@ -187,8 +187,8 @@ Yeni sürümü yüklemek için:
  5. En alttaki yeşil "Değişiklikleri kaydet" (Commit changes) düğmesine bas.
     Dosya seçmek yetmez, bu düğmeye basmak şart.
  6. 1-2 dakika bekle. Site kendini günceller.
- 7. Siteyi aç. Adresin sonuna ?v=61 gibi bir sayı ekle (her yüklemede sayıyı büyüt: 62, 63...) ki eski sürüm gelmesin:
-    https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=61
+ 7. Siteyi aç. Adresin sonuna ?v=62 gibi bir sayı ekle (her yüklemede sayıyı büyüt: 62, 63...) ki eski sürüm gelmesin:
+    https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=62
  8. Güncellendiğini üst menüdeki yeni düğmelerden anlarsın. Eski görünürse
     sayfayı kapatıp yeniden aç ya da sayıyı değiştir.
 
