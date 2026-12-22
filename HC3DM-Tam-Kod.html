@@ -207,6 +207,8 @@
     <button class="btn" id="btnAllOn">Hepsini Aç</button>
     <button class="btn" id="btnAllOff">Hepsini Kapat</button>
   </div>
+  <div class="mini"><button class="btn" id="btnColSave">💾 Renkleri Kaydet</button><button class="btn" id="btnColReset">Renkleri Sıfırla</button></div>
+  <div class="mini" style="font-size:11.5px;color:#9fb0c3;line-height:1.4;margin:0 0 6px">🔒 Renklerin üstündeki kareye basarak katman rengini değiştirebilirsiniz. Sadece renk değişir; geometri, koordinat ve orijinal dosya asla değişmez.</div>
   <div id="layers"></div>
 </div>
 
@@ -861,7 +863,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v28',
+      sürüm: 'v29',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -1817,7 +1819,8 @@ function fillPanel(res, name, ms) {
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = l.visible;
     cb.addEventListener('change', () => { layerVis[l.index] = cb.checked; updateVisibility(); });
     const sw = document.createElement('span'); sw.className = 'sw';
-    sw.style.background = '#' + visColor(l.color).getHexString();
+    sw.style.background = '#' + visColor(l.color).getHexString(); sw.dataset.li = l.index; sw.title = 'Rengi değiştir'; sw.style.cursor = 'pointer';
+    sw.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); colorSheet(l.index, sw); });
     const n = document.createElement('span'); n.className = 'n'; n.textContent = l.name;
     const c = document.createElement('span'); c.className = 'c'; c.textContent = (l.triangles ? l.triangles.toLocaleString('tr-TR') + ' üçgen' : '') + (l.extra ? (l.triangles ? ' · ' : '') + l.extra.toLocaleString('tr-TR') + ' nokta/yazı' : '');
     row.append(cb, sw, n, c); L.appendChild(row);
@@ -1852,6 +1855,7 @@ function showWarn(res) {
 
 let lastRes = null, lastName = '';
 function showResult(res, name, ms) {
+  initColors(res, name);
   clearModel();
   if (res.empty) { $('hint').style.display = 'block'; throw new Error('Görüntülenebilir geometri bulunamadı.'); }
   origin = res.origin; SN = res.snap;
@@ -3184,6 +3188,61 @@ function setTravel(k) {
   drawNav(); mapUpdate(); if (navTarget) fetchRoute(true);
 }
 document.querySelectorAll('#travel .tv').forEach(b => { b.classList.toggle('on', b.dataset.k === travel); b.onclick = () => setTravel(b.dataset.k); });
+
+/* =============================== KATMAN RENGİ (sadece renk değişir, geometri ve koordinat asla değişmez) =============================== */
+const PALETTE = ['#e53935', '#d81b60', '#8e24aa', '#5e35b1', '#3949ab', '#1e88e5', '#039be5', '#00acc1', '#00897b', '#43a047', '#7cb342', '#c0ca33', '#fdd835', '#ffb300', '#fb8c00', '#f4511e', '#6d4c41', '#8d6e63', '#757575', '#9e9e9e', '#bdbdbd', '#eeeeee', '#455a64', '#212121'];
+let origCol = [], colDirty = false, colKey = '';
+const hexToRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgbToHex = (c) => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function colStorageKey(name) { return 'renk:' + String(name || '').replace(/\.(3dm|hc3dm)$/i, '').toLowerCase(); }
+function setLayerColorData(res, li, rgb) {
+  if (!res.layers[li]) return;
+  res.layers[li].color = rgb.slice();
+  res.groups.forEach(g => { if (g.layer === li) g.color = rgb.slice(); });
+}
+function initColors(res, name) {
+  origCol = res.layers.map(l => l.color.slice()); colDirty = false; colKey = colStorageKey(name);
+  try {
+    const sv = JSON.parse(store.get(colKey, 'null'));
+    if (sv) res.layers.forEach((l, i) => { if (sv[l.name]) setLayerColorData(res, i, sv[l.name]); });
+  } catch (_) {}
+  updColUi();
+}
+function updColUi() { const b = $('btnColSave'); if (b) { b.textContent = colDirty ? '💾 Renkleri Kaydet ●' : '💾 Renkleri Kaydet'; b.classList.toggle('on', colDirty); } }
+function applyLayerColor(li, rgb) {
+  if (!curRes) return;
+  setLayerColorData(curRes, li, rgb); layerColors[li] = rgb.slice();
+  const col = visColor(rgb);
+  (layerObjs.get(li) || []).forEach(o => { if (o.isLineSegments) o.userData.layerColor = col.clone(); else o.userData.baseColor = col.clone(); });
+  applyMode();
+  const sw = document.querySelector('#layers .sw[data-li="' + li + '"]'); if (sw) sw.style.background = '#' + col.getHexString();
+  colDirty = true; updColUi();
+}
+function colorSheet(li, sw) {
+  if (!curRes || !curRes.layers[li]) return;
+  const cur = curRes.layers[li].color;
+  openSheet('<h2>🎨 ' + esc(curRes.layers[li].name) + ' <span class="x">✕</span></h2>' +
+    '<div class="msg">Sadece görünüm rengi değişir. Proje geometrisi ve koordinatlar değişmez.</div>' +
+    '<div id="palGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0">' + PALETTE.map(h => '<button class="pal" data-h="' + h + '" style="height:42px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:' + h + ';cursor:pointer"></button>').join('') + '</div>' +
+    '<label>Özel renk</label><input id="palCustom" type="color" value="' + rgbToHex(cur) + '" style="width:100%;height:48px;border:0;border-radius:10px;background:#071a33">' +
+    '<button class="go alt" id="palReset">Bu katmanı ilk rengine döndür</button>');
+  $('sheetBox').querySelector('.x').onclick = closeSheet;
+  document.querySelectorAll('#palGrid .pal').forEach(b => b.onclick = () => { applyLayerColor(li, hexToRgb(b.dataset.h)); closeSheet(); });
+  $('palCustom').oninput = (e) => applyLayerColor(li, hexToRgb(e.target.value));
+  $('palReset').onclick = () => { applyLayerColor(li, origCol[li].slice()); closeSheet(); };
+}
+$('btnColSave').onclick = () => {
+  if (!curRes) return;
+  const o = {}; curRes.layers.forEach((l, i) => { const a = l.color, b = origCol[i]; if (b && (a[0] !== b[0] || a[1] !== b[1] || a[2] !== b[2])) o[l.name] = a; });
+  store.set(colKey, JSON.stringify(o)); colDirty = false; updColUi();
+  const b = $('btnColSave'); const t = b.textContent; b.textContent = '✅ Kaydedildi'; setTimeout(() => updColUi(), 1500);
+};
+$('btnColReset').onclick = () => {
+  if (!curRes || !confirm('Tüm katman renkleri ilk haline dönsün ve kayıtlı renkler silinsin mi?')) return;
+  curRes.layers.forEach((l, i) => { if (origCol[i]) applyLayerColor(i, origCol[i].slice()); });
+  try { localStorage.removeItem(colKey); } catch (_) {}
+  colDirty = false; updColUi();
+};
 } catch (err) { console.error(err); window.__fatal && window.__fatal(err); }
 });
 </script>
