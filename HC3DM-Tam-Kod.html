@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>HC 3DM Görüntüleyici</title>
+<title>HALİL COŞKUN 3DM</title>
 <style>
   :root{
     --lacivert:#172638; --kart:#263B50; --altin:#D5AE65; --yazi:#e9edf2; --sönük:#9fb0c3; --yesil:#19c37d;
@@ -23,7 +23,7 @@
     padding:calc(var(--sat) + 8px) calc(var(--sar) + 10px) 8px calc(var(--sal) + 10px);
     background:rgba(23,38,56,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     border-bottom:1px solid rgba(213,174,101,.35);display:flex;align-items:center;gap:8px;overflow-x:auto}
-  #bar .brand{font-weight:700;letter-spacing:2px;color:var(--altin);font-size:15px;margin-right:auto;white-space:nowrap}
+  #bar .brand{font-weight:700;letter-spacing:1px;color:var(--altin);font-size:14px;margin-right:auto;white-space:nowrap}
   .btn{appearance:none;border:1px solid rgba(255,255,255,.14);background:var(--kart);color:var(--yazi);
     font-size:13px;font-weight:600;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;flex:none;font-family:inherit}
   .btn.primary{background:var(--altin);color:#1b1b1b;border-color:var(--altin)}
@@ -55,6 +55,13 @@
     bottom:calc(var(--sab) + 8px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
   #snapbar{pointer-events:auto;max-width:100%;display:flex;gap:6px;overflow-x:auto;padding:6px 8px;
     background:rgba(23,38,56,.94);border:1px solid rgba(255,255,255,.12);border-radius:12px}
+  #ptPanel{pointer-events:auto;width:min(560px,100%);background:rgba(23,38,56,.96);border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden}
+  #ptHead{padding:9px 12px;font-size:13.5px;color:var(--altin);cursor:pointer;display:flex;gap:8px;align-items:center}
+  #ptHead .car{margin-left:auto;transition:transform .15s}#ptHead:not(.open) .car{transform:rotate(90deg)}
+  #ptList{max-height:28vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid rgba(255,255,255,.12)}
+  .ptrow{padding:7px 12px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;line-height:1.4}
+  .ptrow .pt{color:#fff;font-weight:700}.ptrow .pl{color:var(--sönük)}.ptrow .pc{color:#cfe;font-variant-numeric:tabular-nums}
+  #btnSnapTog{padding:7px 9px;font-size:12px;flex:none}#btnSnapTog.on{border-color:var(--yesil)}
   .chip{appearance:none;flex:none;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--sönük);
     font-size:12.5px;font-weight:600;padding:7px 10px;border-radius:9px;cursor:pointer;font-family:inherit}
   .chip.on{background:rgba(25,195,125,.18);color:#fff;border-color:var(--yesil)}
@@ -83,7 +90,8 @@
   @keyframes s{to{transform:rotate(360deg)}}
   #err{position:fixed;z-index:31;left:12px;right:12px;top:calc(var(--sat) + 66px);display:none;
     background:#5b1f27;border:1px solid #c0525e;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
-  input[type=file]{display:none}
+  input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
+  .filebtn{position:relative;overflow:hidden}
 </style>
 </head>
 <body>
@@ -91,10 +99,12 @@
 <canvas id="ov"></canvas>
 
 <div id="bar">
-  <div class="brand">HC 3DM</div>
-  <label class="btn primary" for="dosya">Dosya Aç</label>
-  <input id="dosya" type="file">
+  <div class="brand">HALİL COŞKUN 3DM</div>
+  <label class="btn primary filebtn">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn" id="btnFit">Sığdır</button>
+  <button class="btn primary" id="btnPick" title="Nesne seç">Nesne</button>
+  <button class="btn" id="btnPts" title="Dosyadaki Point nesnelerini seç / listele">Nokta</button>
+  <button class="btn" id="btnXyz" title="Koordinat sorgula (OSNAP)">Koordinat</button>
   <button class="btn" id="btnMeasure" title="İki nokta arası mesafeyi ölçer (Esc ile çık)">Ölç</button>
   <button class="btn" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
   <select class="btn" id="selMode" title="Görünüm modu">
@@ -119,8 +129,9 @@
 </div>
 
 <div id="dock">
-  <div id="snapbar"></div>
-  <div id="coord"><div id="coordTxt"><span class="pre">Bir noktaya dokunun veya tıklayın. Çift tıklama: o noktanın etrafında dön.</span></div><button class="btn" id="btnCopy">Kopyala</button></div>
+  <div id="ptPanel" style="display:none"><div id="ptHead" class="open"><b>Dosyadaki noktalar</b> <span id="ptCount"></span> <span class="car">▾</span></div><div id="ptList"></div></div>
+  <div id="snapbar" style="display:none"></div>
+  <div id="coord"><div id="coordTxt"><span class="pre">Bir noktaya dokunun veya tıklayın. Çift tıklama: o noktanın etrafında dön.</span></div><button class="btn" id="btnSnapTog" style="display:none" title="OSNAP seçeneklerini aç / kapat">OSNAP ▾</button><button class="btn" id="btnCopy">Kopyala</button></div>
 </div>
 
 <div id="hint"><b>3DM dosyası açın</b>Üstteki “Dosya Aç” düğmesiyle bir Rhino (.3dm)<br>dosyası seçin.</div>
@@ -132,6 +143,48 @@
      BÖLÜM 1 - RHINO OKUYUCU (loader3dm.js): .3dm dosyasını okur, UTM bozulmasını önler,
      kenar / eğri / yakalama (OSNAP) verisini çıkarır. Değiştirebilirsiniz.
      ====================================================================== -->
+<script>
+/* Açılış denetimi: telefon bu görüntüleyiciyi çalıştırabiliyor mu, ekranda gösterir */
+(function () {
+  var box = null;
+  function show(lines, bad) {
+    try {
+      if (!box) {
+        box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:100;background:' + (bad ? '#7a1d27' : 'rgba(0,0,0,.8)') + ';color:#fff;font:13px/1.45 -apple-system,Arial,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap;max-height:60vh;overflow:auto';
+        box.onclick = function () { box.style.display = 'none'; };
+        (document.body || document.documentElement).appendChild(box);
+      }
+      box.style.background = bad ? '#7a1d27' : 'rgba(0,0,0,.8)';
+      box.style.display = 'block';
+      box.textContent = lines.join('\n') + '\n(kapatmak için dokunun)';
+    } catch (e) {}
+  }
+  function env() {
+    var gl2 = false, gl1 = false;
+    try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
+    return {
+      sürüm: 'v18',
+      tarayıcı: navigator.userAgent,
+      webgl2: gl2, webgl: gl1,
+      wasm: typeof WebAssembly !== 'undefined',
+      sıkıştırmaAçıcı: typeof DecompressionStream !== 'undefined',
+      bellekGB: navigator.deviceMemory || 'bilinmiyor'
+    };
+  }
+  window.__env = env;
+  window.__fatal = function (e) {
+    var v = env();
+    show(['HATA: görüntüleyici başlatılamadı.', String((e && (e.message || e)) || e), '', 'Ayrıntı:', JSON.stringify(v, null, 1)], true);
+  };
+  window.addEventListener('DOMContentLoaded', function () {
+    var v = env();
+    if (!v.webgl2) show(['Bu telefonun tarayıcısı 3B çizimi (WebGL2) desteklemiyor.', 'iPhone için iOS 15 veya üstü gerekir.', '', JSON.stringify(v, null, 1)], true);
+    else if (/[?&]tani/.test(location.search)) show(['Tanı bilgisi:', JSON.stringify(v, null, 1)], false);
+  });
+})();
+
+</script>
 <script>
 /*
  * loader3dm.js  -  Rhino .3dm yükleyici (UTM / büyük koordinat güvenli) + OSNAP verisi
@@ -251,14 +304,21 @@
     const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
     const skipped = {};
     let noMesh = 0, edgeErr = 0;
+    let curObj = -1, cbb = null;                       // şu an işlenen üst düzey nesne ve sınır kutusu
+    const objLayer = [], objName = [], objType = [], objBB = [];
     const grow = (x, y, z) => {
       if (x < mn[0]) mn[0] = x; if (x > mx[0]) mx[0] = x;
       if (y < mn[1]) mn[1] = y; if (y > mx[1]) mx[1] = y;
       if (z < mn[2]) mn[2] = z; if (z > mx[2]) mx[2] = z;
+      if (cbb) {
+        if (x < cbb[0]) cbb[0] = x; if (x > cbb[3]) cbb[3] = x;
+        if (y < cbb[1]) cbb[1] = y; if (y > cbb[4]) cbb[4] = y;
+        if (z < cbb[2]) cbb[2] = z; if (z > cbb[5]) cbb[5] = z;
+      }
     };
 
     // OSNAP verisi
-    const S = { labels: [], pts: [], kind: [], layer: [], segs: [], segLayer: [], segCurve: [], arcs: [], curves: 0 };
+    const S = { labels: [], pts: [], kind: [], layer: [], segs: [], segLayer: [], segCurve: [], curveObj: [], arcs: [], curves: 0 };
     const lineParts = new Map(); // katman -> [x1,y1,z1,x2,y2,z2,...] (dünya)
     const addPt = (kind, p, layer) => { S.pts.push(p[0], p[1], p[2]); S.kind.push(kind); S.layer.push(layer); };
 
@@ -267,6 +327,7 @@
       o = o || {};
       if (!P || P.length < 2) return;
       const id = S.curves++;
+      S.curveObj.push(curObj);
       let lp = lineParts.get(layer);
       if (!lp) { lp = []; lineParts.set(layer, lp); }
       let total = 0;
@@ -457,7 +518,7 @@
         pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
         grow(x, y, z);
       }
-      parts.push({ layer: layerIdx, color: color, pos: pos, idx: L.idx });
+      parts.push({ layer: layerIdx, color: color, pos: pos, idx: L.idx, obj: curObj });
       if (L.fe) {
         const TX = (p) => (xf ? applyXform(p[0], p[1], p[2], xf) : p);
         for (const sg of L.fe.segs) addCurve([TX(sg[0]), TX(sg[1])], layerIdx, { noEnds: false });
@@ -590,7 +651,7 @@
           pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
           grow(x, y, z);
         }
-        parts.push({ layer: layerIdx, color: color, pos: pos, idx: loc.idxArr });
+        parts.push({ layer: layerIdx, color: color, pos: pos, idx: loc.idxArr, obj: curObj });
       }
       tessFaces += loc.nTess; approxFaces += loc.nApprox; noMesh += loc.nFail;
       const TX = (p) => (xf ? applyXform(p[0], p[1], p[2], xf) : p);
@@ -682,10 +743,16 @@
       if (a.isInstanceDefinitionObject) continue;
       if (a.visible === false) continue;
       const li = a.layerIndex >= 0 ? a.layerIndex : 0;      // katmanı atanmamış nesne = varsayılan katman
+      curObj = objCount;
+      cbb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      objBB.push(cbb); objLayer.push(li);
+      objName.push(a.name ? String(a.name) : '');
+      objType.push((it.g && it.g.constructor && it.g.constructor.name) || '');
       handle(it.g, a, null, li, colorOf(a, li, null), 0);
       objCount++;
     }
 
+    cbb = null; curObj = -1;
     if (!S.curves && !parts.length && !S.pts.length) {
       doc.delete && doc.delete();
       return { empty: true, layers, origin: [0, 0, 0], groups: [], lines: [], snap: null, size: [0, 0, 0], skipped, warn, noMesh, objects: objCount };
@@ -709,7 +776,11 @@
       const positions = new Float32Array(g.posN);
       const indices = new Uint32Array(g.idxN);
       let po = 0, io = 0, vbase = 0;
+      const runs = [];                                   // [nesne, ilkKöşe, köşeSayısı, ilkİndeks, indeksSayısı]
       for (const p of g.list) {
+        const lr = runs.length ? runs[runs.length - 1] : null;
+        if (lr && lr[0] === p.obj && lr[1] + lr[2] === vbase) { lr[2] += p.pos.length / 3; lr[4] += p.idx.length; }
+        else runs.push([p.obj, vbase, p.pos.length / 3, io, p.idx.length]);
         const n = p.pos.length;
         for (let i = 0; i < n; i += 3) {
           positions[po + i] = p.pos[i] - origin[0];
@@ -721,7 +792,7 @@
       }
       tris += indices.length / 3;
       if (layers[g.layer]) layers[g.layer].triangles += indices.length / 3;
-      groups.push({ layer: g.layer, color: g.color, positions, indices });
+      groups.push({ layer: g.layer, color: g.color, positions, indices, objRuns: Uint32Array.from([].concat.apply([], runs.map(r => r.map(v => v < 0 ? 0 : v)))) });
     }
 
     const lines = [];
@@ -741,9 +812,12 @@
     const snap = {
       pts: sp, kind: Uint8Array.from(S.kind), layer: Int32Array.from(S.layer),
       segs: ss, segLayer: Int32Array.from(S.segLayer), segCurve: Int32Array.from(S.segCurve),
-      arcs: arcs, curves: S.curves,
+      arcs: arcs, curves: S.curves, curveObj: Int32Array.from(S.curveObj),
       labels: S.labels.map(l => Object.assign({}, l, { p: loc(l.p) })),
     };
+    const nb = objBB.length, bbF = new Float32Array(nb * 6);
+    for (let i = 0; i < nb; i++) { const b = objBB[i]; for (let k = 0; k < 6; k++) bbF[i * 6 + k] = isFinite(b[k]) ? b[k] - origin[k % 3] : 0; }
+    const objs = { layer: Int32Array.from(objLayer), bb: bbF, name: objName, type: objType };
     const counts = {}; S.kind.forEach(k => counts[k] = (counts[k] || 0) + 1);
 
     localCache.clear();
@@ -751,7 +825,7 @@
     return {
       empty: false, layers, groups, lines, snap, origin,
       size: [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]],
-      triangles: tris, objects: objCount, noMesh, edgeErr, skipped, warn, snapCounts: counts, tessFaces, approxFaces,
+      triangles: tris, objects: objCount, objs: objs, noMesh, edgeErr, skipped, warn, snapCounts: counts, tessFaces, approxFaces,
     };
   }
 
@@ -759,8 +833,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Loader3dm = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
-
 </script>
+<script>(()=>{var s=Uint8Array,D=Uint16Array,gr=Int32Array,nr=new s([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),er=new s([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),yr=new s([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),ir=function(r,t){for(var n=new D(31),a=0;a<31;++a)n[a]=t+=1<<r[a-1];for(var i=new gr(n[30]),a=1;a<30;++a)for(var p=n[a];p<n[a+1];++p)i[p]=p-n[a]<<5|a;return{b:n,r:i}},ar=ir(nr,2),or=ar.b,wr=ar.r;or[28]=258,wr[258]=28;var fr=ir(er,0),mr=fr.b,Br=fr.r,W=new D(32768);for(o=0;o<32768;++o)y=(o&43690)>>1|(o&21845)<<1,y=(y&52428)>>2|(y&13107)<<2,y=(y&61680)>>4|(y&3855)<<4,W[o]=((y&65280)>>8|(y&255)<<8)>>1;var y,o,I=(function(r,t,n){for(var a=r.length,i=0,p=new D(t);i<a;++i)r[i]&&++p[r[i]-1];var w=new D(t);for(i=1;i<t;++i)w[i]=w[i-1]+p[i-1]<<1;var c;if(n){c=new D(1<<t);var z=15-t;for(i=0;i<a;++i)if(r[i])for(var A=i<<4|r[i],g=t-r[i],e=w[r[i]-1]++<<g,f=e|(1<<g)-1;e<=f;++e)c[W[e]>>z]=A}else for(c=new D(a),i=0;i<a;++i)r[i]&&(c[i]=W[w[r[i]-1]++]>>15-r[i]);return c}),B=new s(288);for(o=0;o<144;++o)B[o]=8;var o;for(o=144;o<256;++o)B[o]=9;var o;for(o=256;o<280;++o)B[o]=7;var o;for(o=280;o<288;++o)B[o]=8;var o,sr=new s(32);for(o=0;o<32;++o)sr[o]=5;var o;var xr=I(B,9,1);var zr=I(sr,5,1),R=function(r){for(var t=r[0],n=1;n<r.length;++n)r[n]>t&&(t=r[n]);return t},l=function(r,t,n){var a=t/8|0;return(r[a]|r[a+1]<<8)>>(t&7)&n},V=function(r,t){var n=t/8|0;return(r[n]|r[n+1]<<8|r[n+2]<<16)>>(t&7)},Ar=function(r){return(r+7)/8|0},Mr=function(r,t,n){return(t==null||t<0)&&(t=0),(n==null||n>r.length)&&(n=r.length),new s(r.subarray(t,n))};var Sr=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],v=function(r,t,n){var a=new Error(t||Sr[r]);if(a.code=r,Error.captureStackTrace&&Error.captureStackTrace(a,v),!n)throw a;return a},Dr=function(r,t,n,a){var i=r.length,p=a?a.length:0,w=i*8,c=!n,z=t.i,A=c||z!=2,g=t.f||0,e=t.p||0,f=t.b||0,m=t.l,O=t.d,U=t.m,C=t.n;if(!i||g&&!m)return c?new s(0):n.subarray(0,t.b||0);c&&(n=new s(i*3));var E=function(_){var rr=n.length;if(_>rr){var tr=new s(Math.max(rr*2,_));tr.set(n),n=tr}};do{if(!m){g=l(r,e,1);var G=l(r,e+1,3);if(e+=3,G)if(G==1)m=xr,O=zr,U=9,C=5;else if(G==2){var j=l(r,e,31)+257,Y=l(r,e+10,15)+4,d=j+l(r,e+5,31)+1;e+=14;for(var F=new s(d),L=new s(19),h=0;h<Y;++h)L[yr[h]]=l(r,e+h*3,7);e+=Y*3;for(var J=R(L),ur=(1<<J)-1,lr=I(L,J,1),h=0;h<d;){var K=lr[l(r,e,ur)];e+=K&15;var u=K>>4;if(u<16)F[h++]=u;else{var M=0,Z=0;for(u==16?(Z=3+l(r,e,3),e+=2,M=F[h-1]):u==17?(Z=3+l(r,e,7),e+=3):u==18&&(Z=11+l(r,e,127),e+=7);Z--;)F[h++]=M}}var Q=F.subarray(0,j),x=F.subarray(j);U=R(Q),C=R(x),m=I(Q,U,1),O=I(x,C,1)}else v(1);else{var u=Ar(e)+4,q=r[u-4]|r[u-3]<<8,$=u+q;if($>i){z&&v(0);break}A&&E(f+q),n.set(r.subarray(u,Math.min($,u+n.length-f)),f),t.b=f+=q,t.p=e=$*8,t.f=g;continue}if(e>w){z&&v(0);break}}A&&E(f+131072);for(var vr=(1<<U)-1,cr=(1<<C)-1,P=e;;P=e){var M=m[V(r,e)&vr],S=M>>4;if(e+=M&15,e>w){z&&v(0);break}if(M||v(2),S<256)n[f++]=S;else if(S==256){P=e,m=null;break}else{var X=S-254;if(S>264){var h=S-257,T=nr[h];X=l(r,e,(1<<T)-1)+or[h],e+=T}var H=O[V(r,e)&cr],N=H>>4;H||v(3),e+=H&15;var x=mr[N];if(N>3){var T=er[N];x+=V(r,e)&(1<<T)-1,e+=T}if(e>w){z&&v(0);break}A&&E(f+131072);var k=f+X;if(f<x){var b=p-x,pr=Math.min(x,k);for(b+f<0&&v(3);f<pr;++f)n[f]=a[b+f]}for(;f<k;++f)n[f]=n[f-x]}}t.l=m,t.p=P,t.b=f,t.f=g,m&&(g=1,t.m=U,t.d=O,t.n=C)}while(!g&&(A||f<n.length));return f!=n.length&&c?Mr(n,0,f):n.subarray(0,f)};var Ur=new s(0);var Cr=function(r){(r[0]!=31||r[1]!=139||r[2]!=8)&&v(6,"invalid gzip data");var t=r[3],n=10;t&4&&(n+=(r[10]|r[11]<<8)+2);for(var a=(t>>3&1)+(t>>4&1);a>0;a-=!r[n++]);return n+(t&2)},Fr=function(r){var t=r.length;return(r[t-4]|r[t-3]<<8|r[t-2]<<16|r[t-1]<<24)>>>0};function hr(r,t){var n=Cr(r),a=r.length-n-8,i=Fr(r);return(a<0||i>a*1032)&&v(6,"invalid gzip data"),Dr(r.subarray(n,-8),{i:2},t&&t.out||new s(i),t&&t.dictionary)}var Tr=typeof TextDecoder<"u"&&new TextDecoder,Ir=0;try{Tr.decode(Ur,{stream:!0}),Ir=1}catch{}window.__gunzip=hr;})();</script>
 <script>
 /*
  * hcpack.js - "Hafif dosya" (.hc3dm) yazma / okuma.
@@ -830,6 +904,11 @@
     return new Uint8Array(await new Response(s).arrayBuffer());
   }
   async function gunzip(bytes) {
+    if (root.__gunzip) { try { return root.__gunzip(bytes); } catch (e) { /* yedek yola geç */ } }   // her telefonda aynı çalışan kendi açıcımız
+    if (typeof DecompressionStream === 'undefined' || typeof Response === 'undefined') {
+      if (root.__gunzip) return root.__gunzip(bytes);
+      throw new Error('Bu tarayıcı sıkıştırılmış dosyayı açamıyor (iOS 16.4 veya üstü gerekir).');
+    }
     const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Uint8Array(await new Response(s).arrayBuffer());
   }
@@ -852,6 +931,7 @@
 <script>(()=>{var B=new Set,X=[],C=!1;function I(t,n,e=2){let r=n&&n.length,i=r?n[0]*e:t.length;B.size&&B.clear();let x=J(t,0,i,e,!0),o=[];if(!x||x.next===x.prev)return o;let l=0,f=0,c=0;if(r&&(x=xt(t,n,x,e)),t.length>80*e){l=t[0],f=t[1];let s=l,M=f;for(let v=e;v<i;v+=e){let y=t[v],u=t[v+1];y<l&&(l=y),u<f&&(f=u),y>s&&(s=y),u>M&&(M=u)}c=Math.max(s-l,M-f),c=c!==0?32767/c:0}for(K(x,o,l,f,c);X.length;)K(X.pop(),o,l,f,c);return o}function J(t,n,e,r,i){let x=null;if(i===Mt(t,n,e,r)>0)for(let o=n;o<e;o+=r)x=G(o/r|0,t[o],t[o+1],x);else for(let o=e-r;o>=n;o-=r)x=G(o/r|0,t[o],t[o+1],x);return x&&a(x,x.next)&&(L(x),x=x.next),x}function F(t,n=t){let e=n===t,r=t,i;do i=!1,r!==r.next&&(B.size===0||!B.has(r))&&(a(r,r.next)||p(r.prev,r,r.next)===0)?((e||r===n)&&(n=r.prev),C=!0,L(r),r=r.prev,i=!0):(e||r!==n)&&(r=r.next,i=!e);while(i||r!==n);return n}function K(t,n,e,r,i){i&&yt(t,e,r,i);let x=t,o=!1,l=i?tt(t):!1;for(;t.prev!==t.next;){let f=t.prev,c=t.next;if(p(f,t,c)<0&&(l||(i?et(t,e,r,i):nt(t)))){n.push(f.i,t.i,c.i),L(t),t=c,x=c;continue}if(l=!1,t=c,t===x){if(C=!1,t=F(t),C){x=t;continue}if(!o){t=rt(t,n),x=t,o=!0;continue}it(t);break}}}function tt(t){let n=t;do{if(p(n.prev,n,n.next)>=0)return!1;n=n.next}while(n!==t);return!0}function nt(t){let n=t.prev,e=t,r=t.next,i=n.x,x=e.x,o=r.x,l=n.y,f=e.y,c=r.y,s=Math.min(i,x,o),M=Math.min(l,f,c),v=Math.max(i,x,o),y=Math.max(l,f,c),u=r.next;for(;u!==n;){if(u.x>=s&&u.x<=v&&u.y>=M&&u.y<=y&&!(i===u.x&&l===u.y)&&E(i,l,x,f,o,c,u.x,u.y)&&p(u.prev,u,u.next)>=0)return!1;u=u.next}return!0}function et(t,n,e,r){let i=t.prev,x=t,o=t.next,l=i.x,f=x.x,c=o.x,s=i.y,M=x.y,v=o.y,y=Math.min(l,f,c),u=Math.min(s,M,v),A=Math.max(l,f,c),P=Math.max(s,M,v),q=T(y,u,n,e,r),d=T(A,P,n,e,r),g=t.prevZ;for(;g&&g.z>=q;){if(g.x>=y&&g.x<=A&&g.y>=u&&g.y<=P&&g!==o&&!(l===g.x&&s===g.y)&&E(l,s,f,M,c,v,g.x,g.y)&&p(g.prev,g,g.next)>=0)return!1;g=g.prevZ}let w=t.nextZ;for(;w&&w.z<=d;){if(w.x>=y&&w.x<=A&&w.y>=u&&w.y<=P&&w!==o&&!(l===w.x&&s===w.y)&&E(l,s,f,M,c,v,w.x,w.y)&&p(w.prev,w,w.next)>=0)return!1;w=w.nextZ}return!0}function rt(t,n){let e=t,r=!1;do{let i=e.prev,x=e.next.next;_(i,e,e.next,x,!1)&&H(i,x)&&H(x,i)&&(n.push(i.i,e.i,x.i),L(e),L(e.next),e=t=x,r=!0),e=e.next}while(e!==t);return r?F(e):e}function it(t){let n=t;do{let e=n.next.next;for(;e!==n.prev;){if(n.i!==e.i&&vt(n,e)){let r=$(n,e);n=F(n,n.next),r=F(r,r.next),X.push(r,n);return}e=e.next}n=n.next}while(n!==t)}var O=!1;function xt(t,n,e,r){let i=[];for(let x=0,o=n.length;x<o;x++){let l=n[x]*r,f=x<o-1?n[x+1]*r:t.length,c=J(t,l,f,r,!1);c===c.next&&B.add(c),i.push(pt(c))}i.sort(ot),ft(t.length/r,n.length),W(e,e),O=!0;for(let x=0;x<i.length;x++)e=lt(i[x],e);return O=!1,F(e)}function ot(t,n){return t.x-n.x||t.y-n.y||(t.next.y-t.y)/(t.next.x-t.x)-(n.next.y-n.y)/(n.next.x-n.x)}function lt(t,n){let e=ut(t,n);if(!e)return n;let r=$(e,t),i=r.next;W(e,i.next),F(r.prev,r);let x=e.prev;return p(x,e,t)===0&&(x.x-e.x)*(t.x-e.x)+(x.y-e.y)*(t.y-e.y)<0?e:F(e,e.next)}var Q=16,h=new Float64Array(0),Y=0,j=[],N=[];function ft(t,n){let e=Math.ceil((t+2*n)/Q)+n+2;h.length<e*4&&(h=new Float64Array(e*4)),Y=0}function W(t,n){let e=t;do{let r=Y++;j[r]=e;let i=e.x,x=e.y,o=e.x,l=e.y,f=0;do{let s=e.next;e.z=r,s.x<i&&(i=s.x),s.x>o&&(o=s.x),s.y<x&&(x=s.y),s.y>l&&(l=s.y),e=s}while(++f<Q&&e!==n);N[r]=e;let c=r*4;h[c]=i,h[c+1]=x,h[c+2]=o,h[c+3]=l}while(e!==n)}function ct(t,n){let e=t.z*4;n.x<h[e]&&(h[e]=n.x),n.y<h[e+1]&&(h[e+1]=n.y),n.x>h[e+2]&&(h[e+2]=n.x),n.y>h[e+3]&&(h[e+3]=n.y)}function R(t){let n=N[t];for(;n.prev.next!==n;)n=n.next;return N[t]=n,n}function V(t){let n=j[t];for(;n.prev.next!==n;)n=n.next;return j[t]=n,n}function ut(t,n){let e=n,r=t.x,i=t.y,x=-1/0,o;if(a(t,e))return e;for(let v=0,y=0;v<Y;v++,y+=4){if(i<h[y+1]||i>h[y+3]||h[y]>r||h[y+2]<=x)continue;let u=R(v);e=V(v);do{if(a(t,e.next))return e.next;if(i<=e.y&&i>=e.next.y&&e.next.y!==e.y){let A=e.x+(i-e.y)*(e.next.x-e.x)/(e.next.y-e.y);if(A<=r&&A>x&&(x=A,o=e.x<e.next.x?e:e.next,A===r))return o}e=e.next}while(e!==u)}if(!o)return null;let l=o.x,f=o.y,c=Math.min(i,f),s=Math.max(i,f),M=1/0;for(let v=0,y=0;v<Y;v++,y+=4){if(h[y+2]<l||h[y]>r||h[y+3]<c||h[y+1]>s)continue;let u=R(v);e=V(v);do{if(r>=e.x&&e.x>=l&&r!==e.x&&E(i<f?r:x,i,l,f,i<f?x:r,i,e.x,e.y)){let A=Math.abs(i-e.y)/(r-e.x);(H(e,t)||e.y===i&&e.next.y===i&&e.next.x>r)&&(A<M||A===M&&(e.x>o.x||e.x===o.x&&st(o,e)))&&(o=e,M=A)}e=e.next}while(e!==u)}return o}function st(t,n){return p(t.prev,t,n.prev)<0&&p(n.next,t,t.next)<0}var m=[],Z=[],k=new Uint32Array(0),z=new Uint32Array(0),b=new Uint32Array(256);function yt(t,n,e,r){let i=t,x=0;do i.z=T(i.x,i.y,n,e,r),m[x++]=i,i=i.next;while(i!==t);ht(x);let o=null;for(let l=0;l<x;l++){let f=m[l];f.prevZ=o,o&&(o.nextZ=f),o=f}o.nextZ=null,m.fill(null,0,x),Z.fill(null,0,x)}function ht(t){if(t<=32){for(let n=1;n<t;n++){let e=m[n],r=e.z,i=n-1;for(;i>=0&&m[i].z>r;)m[i+1]=m[i],i--;m[i+1]=e}return}k.length<t&&(k=new Uint32Array(t),z=new Uint32Array(t),Z=new Array(t));for(let n=0;n<t;n++)k[n]=m[n].z;S(t,m,k,Z,z,0),S(t,Z,z,m,k,8),S(t,m,k,Z,z,16),S(t,Z,z,m,k,24)}function S(t,n,e,r,i,x){b.fill(0);for(let l=0;l<t;l++)b[e[l]>>>x&255]++;let o=0;for(let l=0;l<256;l++){let f=b[l];b[l]=o,o+=f}for(let l=0;l<t;l++){let f=e[l],c=b[f>>>x&255]++;r[c]=n[l],i[c]=f}}function T(t,n,e,r,i){return t=(t-e)*i|0,n=(n-r)*i|0,t=(t|t<<8)&16711935,t=(t|t<<4)&252645135,t=(t|t<<2)&858993459,t=(t|t<<1)&1431655765,n=(n|n<<8)&16711935,n=(n|n<<4)&252645135,n=(n|n<<2)&858993459,n=(n|n<<1)&1431655765,t|n<<1}function pt(t){let n=t,e=t;do(n.x<e.x||n.x===e.x&&n.y<e.y)&&(e=n),n=n.next;while(n!==t);return e}function E(t,n,e,r,i,x,o,l){return(i-o)*(n-l)>=(t-o)*(x-l)&&(t-o)*(r-l)>=(e-o)*(n-l)&&(e-o)*(x-l)>=(i-o)*(r-l)}function vt(t,n){let e=a(t,n)&&p(t.prev,t,t.next)>0&&p(n.prev,n,n.next)>0;return t.next.i!==n.i&&(e||H(t,n)&&H(n,t)&&(p(t.prev,t,n.prev)!==0||p(t,n.prev,n)!==0))&&!gt(t,n)&&(e||wt(t,n))}function p(t,n,e){return(n.y-t.y)*(e.x-n.x)-(n.x-t.x)*(e.y-n.y)}function a(t,n){return t.x===n.x&&t.y===n.y}function _(t,n,e,r,i=!0){let x=p(t,n,e),o=p(t,n,r),l=p(e,r,t),f=p(e,r,n);return(x>0&&o<0||x<0&&o>0)&&(l>0&&f<0||l<0&&f>0)?!0:i?!!(x===0&&U(t,e,n)||o===0&&U(t,r,n)||l===0&&U(e,t,r)||f===0&&U(e,n,r)):!1}function U(t,n,e){return n.x<=Math.max(t.x,e.x)&&n.x>=Math.min(t.x,e.x)&&n.y<=Math.max(t.y,e.y)&&n.y>=Math.min(t.y,e.y)}function gt(t,n){let e=Math.min(t.x,n.x),r=Math.max(t.x,n.x),i=Math.min(t.y,n.y),x=Math.max(t.y,n.y),o=t;do{let l=o.next;if(o.x>r&&l.x>r||o.x<e&&l.x<e||o.y>x&&l.y>x||o.y<i&&l.y<i){o=l;continue}if(o.i!==t.i&&l.i!==t.i&&o.i!==n.i&&l.i!==n.i&&_(o,l,t,n))return!0;o=l}while(o!==t);return!1}function H(t,n){return p(t.prev,t,t.next)<0?p(t,n,t.next)>=0&&p(t,t.prev,n)>=0:p(t,n,t.prev)<0||p(t,t.next,n)<0}function wt(t,n){let e=t,r=!1,i=(t.x+n.x)/2,x=(t.y+n.y)/2;do{let o=e.next;e.y>x!=o.y>x&&i<(o.x-e.x)*(x-e.y)/(o.y-e.y)+e.x&&(r=!r),e=o}while(e!==t);return r}function $(t,n){let e=D(t.i,t.x,t.y),r=D(n.i,n.x,n.y),i=t.next,x=n.prev;return t.next=n,n.prev=t,e.next=i,i.prev=e,r.next=e,e.prev=r,x.next=r,r.prev=x,r}function G(t,n,e,r){let i=D(t,n,e);return r?(i.next=r.next,i.prev=r,r.next.prev=i,r.next=i):(i.prev=i,i.next=i),i}function L(t){t.next.prev=t.prev,t.prev.next=t.next,t.prevZ&&(t.prevZ.nextZ=t.nextZ),t.nextZ&&(t.nextZ.prevZ=t.prevZ),O&&ct(t.prev,t.next)}function D(t,n,e){return{i:t,x:n,y:e,prev:null,next:null,z:0,prevZ:null,nextZ:null}}function Mt(t,n,e,r){let i=0;for(let x=n,o=e-r;x<e;x+=r)i+=(t[o]-t[x])*(t[x+1]+t[o+1]),o=x;return i}window.earcut=I;})();</script>
 <script>
 window.addEventListener('DOMContentLoaded', function () {
+try {
 /* ============================================================================
    HC 3DM GÖRÜNTÜLEYİCİ - UYGULAMA KODU
    Bölümler:  1) Sahne  2) Görünüm modları  3) Model yükleme  4) OSNAP motoru
@@ -917,7 +997,17 @@ function getRhino() {
 const fmt = (v) => v.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function busy(on, txt) { $('busy').style.display = on ? 'flex' : 'none'; if (txt) $('busyTxt').textContent = txt; }
-function showErr(m) { const e = $('err'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 9000); }
+function showErr(m) { const e = $('err'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 30000); }
+const dbgEl = document.createElement('div');
+dbgEl.style.cssText = 'position:fixed;left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 64px);max-height:38vh;overflow:auto;z-index:99;background:rgba(0,0,0,.78);color:#9fe;font:12px/1.35 monospace;padding:6px 8px;border-radius:8px;display:none;white-space:pre-wrap';
+document.body.appendChild(dbgEl);
+dbgEl.addEventListener('click', () => { dbgEl.style.display = 'none'; });
+const DBG_ON = /[?&](tani|debug)/.test(location.search);
+function dbg(m) { try { dbgEl.textContent += new Date().toLocaleTimeString('tr-TR') + ' ' + m + '\n'; if (DBG_ON || /^HATA/.test(m)) dbgEl.style.display = 'block'; dbgEl.scrollTop = 1e9; } catch (_) {} }
+window.__dbg = dbg;
+if (/debug|test/.test(location.search)) dbg('UA: ' + navigator.userAgent);
+addEventListener('error', ev => { try { showErr('Hata: ' + (ev.message || 'bilinmeyen')); dbg('HATA: ' + (ev.message || '?')); } catch (_) {} });
+addEventListener('unhandledrejection', ev => { try { showErr('Hata: ' + ((ev.reason && ev.reason.message) || ev.reason || 'bilinmeyen')); dbg('HATA(söz): ' + ((ev.reason && (ev.reason.stack || ev.reason.message)) || ev.reason || '?')); } catch (_) {} });
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
 
 /* Çok koyu renkleri açık zeminde ayırt edilebilir tut */
@@ -962,7 +1052,7 @@ $('selMode').addEventListener('change', e => { mode = e.target.value; applyMode(
 function clearModel() {
   [modelRoot, lineRoot].forEach(r => { if (r) { scene.remove(r); r.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } });
   mPts = [];
-  clearLabels3D();
+  clearLabels3D(); clearPick(); curRes = null;
   modelRoot = lineRoot = null; layerObjs = new Map(); SN = null; picked = null; hover = null; zoomDest = null; pivotSet = false;
 }
 
@@ -1072,26 +1162,36 @@ function showResult(res, name, ms) {
   const built = buildModel(res);
   modelRoot = built.root; lineRoot = built.lroot;
   scene.add(modelRoot); scene.add(lineRoot);
+  setupPick(res);
+  if (!hasObjs() && tool === 'obj') tool = 'xyz';
   fillPanel(res, name, ms);
   showWarn(res);
   $('hint').style.display = 'none';
   setCoord(null);
+  setTool(tool);
+  fillPoints();
   fit();
   applyMode();
 }
 
+let loadingNow = false;
 async function loadFile(file) {
-  if (!file) return;
+  if (!file || loadingNow) return;
+  loadingNow = true;
   $('err').style.display = 'none';
-  busy(true, 'Dosya okunuyor…'); await nextFrame();
+  busy(true, 'Dosya okunuyor (' + Math.round(file.size / 1048576) + ' MB)…'); await nextFrame();
   try {
-    let buf = new Uint8Array(await file.arrayBuffer());
+    dbg('okunuyor…'); let buf = new Uint8Array(await file.arrayBuffer());
+    dbg('okundu: ' + buf.length + ' bayt, ilk baytlar: ' + buf[0] + ',' + buf[1]);
     const t0 = performance.now();
     if (/\.hc3dm$/i.test(file.name) || (buf[0] === 0x1f && buf[1] === 0x8b)) {       // hafif dosya: Rhino motoru gerekmez
       busy(true, 'Hafif dosya açılıyor…'); await nextFrame();
+      dbg('sıkıştırma çözülüyor; DecompressionStream=' + (typeof DecompressionStream));
       const res = await HcPack.fromFile(buf); buf = null;
+      dbg('çözüldü: üçgen ' + res.triangles + ', grup ' + res.groups.length);
       lastRes = null; $('btnSave').style.display = 'none';
       showResult(res, file.name, performance.now() - t0);
+      dbg('model çizildi');
       return;
     }
     const magic = String.fromCharCode(...buf.slice(0, 8));
@@ -1111,8 +1211,9 @@ async function loadFile(file) {
     console.error(e);
     showErr('Hata: ' + (e && e.message ? e.message : e));
   } finally {
+    loadingNow = false;
     busy(false);
-    $('dosya').value = '';
+    try { $('dosya').value = ''; } catch (_) {}
   }
 }
 $('btnSave').onclick = async () => {
@@ -1127,7 +1228,9 @@ $('btnSave').onclick = async () => {
   } catch (e) { showErr('Kaydedilemedi: ' + (e && e.message ? e.message : e)); }
   finally { busy(false); }
 };
-$('dosya').addEventListener('change', e => loadFile(e.target.files[0]));
+const pickFile = e => { const f = e.target.files && e.target.files[0]; dbg('olay: ' + e.type + ', dosya: ' + (f ? f.name + ' ' + f.size + ' bayt' : 'YOK')); if (!f) return; $('coordTxt').textContent = 'Dosya seçildi: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)'; loadFile(f); };
+$('dosya').addEventListener('change', pickFile);
+$('dosya').addEventListener('input', pickFile);
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
 
@@ -1390,6 +1493,176 @@ function setCoord(pt, isPreview) {
   t.innerHTML = `<span class="tag">${s.label}</span><b>E</b> ${fmt(w[0])} &nbsp;<b>N</b> ${fmt(w[1])} &nbsp;<b>Z</b> ${fmt(w[2])}` +
     (isPreview ? '' : (pivotSet ? ' &nbsp;<span class="pre">· dönme merkezi</span>' : ''));
 }
+
+/* ---------- Nesne seçimi (tek dokunuş = seç, çift dokunuş = seçili nesneye yaklaş) ---------- */
+let objMode = true;                 // true: nesne seç, false: nokta/OSNAP
+let selObj = null;                  // seçili nesne numarası
+let objPt = null;                   // dokunulan noktanın koordinatı (nesne modunda)
+let curRes = null, pickScene = null, pickRT = null, pickMeshes = [], selGroup = null, gpuPick = false;
+const PICK_VS = 'flat varying float vId;\nvoid main(){ vId = float(gl_VertexID); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const PICK_FS = 'flat varying float vId;\nuniform float gid;\nvoid main(){ float v = floor(vId + 0.5); float r = mod(v, 256.0); float g = mod(floor(v / 256.0), 256.0); float b = floor(v / 65536.0); gl_FragColor = vec4(r, g, b, gid) / 255.0; }';
+function clearPick() {
+  selObj = null; gpuPick = false;
+  if (selGroup) { scene.remove(selGroup); selGroup.traverse(o => { if (o.geometry && o.userData.own) o.geometry.dispose(); if (o.material) o.material.dispose(); }); selGroup = null; }
+  pickMeshes.forEach(m => m.material.dispose()); pickMeshes = []; pickScene = null;
+}
+function setupPick(res) {
+  curRes = res; pickScene = new THREE.Scene(); pickMeshes = [];
+  if (!res.objs || !res.groups.length || !res.groups[0].objRuns) { gpuPick = false; return; }
+  gpuPick = res.groups.length <= 254;
+  if (!gpuPick) return;
+  if (!pickRT) pickRT = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+  modelRoot.children.forEach((m, i) => {
+    const mat = new THREE.ShaderMaterial({ vertexShader: PICK_VS, fragmentShader: PICK_FS, uniforms: { gid: { value: i + 1 } }, side: THREE.DoubleSide, precision: 'highp' });
+    const pm = new THREE.Mesh(m.geometry, mat);
+    pm.frustumCulled = false; pm.userData.layer = m.userData.layer;
+    pickScene.add(pm); pickMeshes.push(pm);
+  });
+}
+function runObj(g, v) {                           // köşe numarasından nesneyi bul
+  const R = g.objRuns; let lo = 0, hi = R.length / 5 - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1, st = R[mid * 5], vs = R[mid * 5 + 1], vc = R[mid * 5 + 2];
+    if (v < vs) hi = mid - 1; else if (v >= vs + vc) lo = mid + 1; else return R[mid * 5];
+  }
+  return -1;
+}
+function pickObjectAt(x, y) {
+  if (!curRes || !curRes.objs) return -1;
+  if (gpuPick) {
+    pickMeshes.forEach(m => { m.visible = layerVis[m.userData.layer] !== false; });
+    const oc = new THREE.Color(); renderer.getClearColor(oc); const oa = renderer.getClearAlpha();
+    camera.setViewOffset(innerWidth, innerHeight, Math.floor(x), Math.floor(y), 1, 1);
+    renderer.setRenderTarget(pickRT); renderer.setClearColor(0x000000, 0); renderer.clear();
+    renderer.render(pickScene, camera);
+    const px = new Uint8Array(4); renderer.readRenderTargetPixels(pickRT, 0, 0, 1, 1, px);
+    renderer.setRenderTarget(null); renderer.setClearColor(oc, oa); camera.clearViewOffset();
+    if (px[3] > 0) {
+      const g = curRes.groups[px[3] - 1], v = px[0] + px[1] * 256 + px[2] * 65536;
+      if (g) { const o = runObj(g, v); if (o >= 0) return o; }
+    }
+  }
+  /* yüzey yoksa: en yakın çizgi (eğri) nesnesi */
+  const sg = SN && SN.segs, co = SN && SN.curveObj;
+  if (!sg || !co) return -1;
+  refreshVP(); let best = -1, bd = 14 * 14;
+  for (let i = 0, n = SN.segLayer.length; i < n; i++) {
+    if (layerVis[SN.segLayer[i]] === false) continue;
+    if (!proj(sg[i * 6], sg[i * 6 + 1], sg[i * 6 + 2])) continue; const ax = PO[0], ay = PO[1];
+    if (!proj(sg[i * 6 + 3], sg[i * 6 + 4], sg[i * 6 + 5])) continue; const bx = PO[0], by = PO[1];
+    const d = dist2Seg(x, y, ax, ay, bx, by);
+    if (d < bd) { bd = d; best = co[SN.segCurve[i]]; }
+  }
+  return best;
+}
+const TYPE_TR = { Brep: 'Yüzey / katı', Mesh: 'Mesh', InstanceReferenceGeometry: 'Blok', Extrusion: 'Ekstrüzyon', Point: 'Nokta', TextEntity: 'Yazı', TextDot: 'Yazı' };
+function objBox(o) {
+  const b = curRes.objs.bb, i = o * 6;
+  return [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]];
+}
+function selectObj(o) {
+  if (o === null) objPt = null;
+  if (selGroup) { scene.remove(selGroup); selGroup.traverse(x => { if (x.geometry && x.userData.own) x.geometry.dispose(); if (x.material) x.material.dispose(); }); selGroup = null; }
+  selObj = o;
+  if (o === null || o < 0 || !curRes) { selObj = null; return; }
+  selGroup = new THREE.Group();
+  curRes.groups.forEach((g, gi) => {
+    const R = g.objRuns, take = [];
+    for (let i = 0; i < R.length; i += 5) if (R[i] === o) take.push([R[i + 3], R[i + 4]]);
+    if (!take.length) return;
+    let n = 0; take.forEach(t => n += t[1]);
+    const idx = new Uint32Array(n); let k = 0;
+    take.forEach(t => { idx.set(g.indices.subarray(t[0], t[0] + t[1]), k); k += t[1]; });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', modelRoot.children[gi].geometry.getAttribute('position'));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff8a00, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthTest: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.userData.own = true; m.frustumCulled = false; m.renderOrder = 5; selGroup.add(m);
+  });
+  if (SN && SN.curveObj) {                            // seçili nesnenin kenar çizgileri
+    const L = [], sg = SN.segs;
+    for (let i = 0, n = SN.segLayer.length; i < n; i++) if (SN.curveObj[SN.segCurve[i]] === o) for (let k = 0; k < 6; k++) L.push(sg[i * 6 + k]);
+    if (L.length) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(L), 3));
+      const ln = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xd35400, depthTest: false }));
+      ln.userData.own = true; ln.frustumCulled = false; ln.renderOrder = 6; selGroup.add(ln);
+    }
+  }
+  scene.add(selGroup);
+  const bb = objBox(o), nm = curRes.objs.name[o], ty = TYPE_TR[curRes.objs.type[o]] || curRes.objs.type[o] || 'Nesne';
+  const ly = curRes.layers[curRes.objs.layer[o]];
+  const dx = bb[3] - bb[0], dy = bb[4] - bb[1], dz = bb[5] - bb[2];
+  $('coordTxt').innerHTML = '<span class="tag">NESNE</span><b>' + esc(nm || ty) + '</b>' + (nm ? ' · ' + esc(ty) : '') + ' &nbsp;<span class="pre">Katman: ' + esc(ly ? ly.name : '-') + ' · Boyut ' + fmt(dx) + ' × ' + fmt(dy) + ' × ' + fmt(dz) + ' m · çift dokun: yaklaş</span>';
+  if (objPt) { const w = worldOf(objPt.p); $('coordTxt').innerHTML += '<br><span class="tag">' + SNAP[objPt.id].label + '</span><b>E</b> ' + fmt(w[0]) + ' &nbsp;<b>N</b> ' + fmt(w[1]) + ' &nbsp;<b>Z</b> ' + fmt(w[2]); }
+}
+function zoomToObj(o) {
+  if (o === null || o < 0 || !curRes) return;
+  const b = objBox(o), c = new THREE.Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2);
+  const r = Math.max(Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2, 1e-3);
+  const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-12) dir.set(1, -1, 0.7); dir.normalize();
+  const d = (r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2)) * 1.25;
+  zoomDest = { target: c, pos: c.clone().addScaledVector(dir, d) };
+  controls.minDistance = Math.max(Math.min(r * 0.05, modelSize * 2e-5), 1e-4);
+  pivotSet = true;
+}
+let tool = 'obj', snapOpen = true, prevPt = null;
+const hasObjs = () => !!(curRes && curRes.objs && curRes.groups.length && curRes.groups[0].objRuns);
+function updateDock() {
+  const q = (tool === 'xyz' || measureOn);
+  $('snapbar').style.display = (q && snapOpen) ? '' : 'none';
+  $('btnSnapTog').style.display = q ? '' : 'none';
+  $('btnSnapTog').classList.toggle('on', snapOpen); $('btnSnapTog').textContent = snapOpen ? 'OSNAP ▴' : 'OSNAP ▾';
+  $('ptPanel').style.display = (tool === 'pt' && !measureOn) ? '' : 'none';
+}
+function setTool(m) {
+  if (m === 'obj' && !hasObjs()) m = 'xyz';
+  tool = m; objMode = (m === 'obj');
+  $('btnPick').classList.toggle('primary', m === 'obj');
+  $('btnPts').classList.toggle('primary', m === 'pt');
+  $('btnXyz').classList.toggle('primary', m === 'xyz');
+  picked = null; hover = null;
+  updateDock();
+  if (measureOn) { measureText(); return; }
+  if (m === 'obj') { if (selObj !== null) selectObj(selObj); else $('coordTxt').innerHTML = '<span class="pre">Bir nesneye dokunun / tıklayın. Çift dokunuş: seçili nesneye yaklaş.</span>'; }
+  else if (m === 'pt') $('coordTxt').innerHTML = '<span class="pre">Dosyadaki bir noktaya dokunun veya listeden seçin. Çift dokunuş: noktaya yaklaş.</span>';
+  else setCoord(null);
+}
+const setObjMode = (on) => setTool(on ? 'obj' : 'xyz');
+$('btnPick').onclick = () => setTool('obj');
+$('btnPts').onclick = () => setTool(tool === 'pt' ? 'obj' : 'pt');
+$('btnXyz').onclick = () => setTool(tool === 'xyz' ? 'obj' : 'xyz');
+$('btnSnapTog').onclick = () => { snapOpen = !snapOpen; updateDock(); };
+$('ptHead').onclick = () => { const l = $('ptList'); l.style.display = l.style.display === 'none' ? '' : 'none'; $('ptHead').classList.toggle('open', l.style.display !== 'none'); };
+
+/* Dosyadaki Point nesnelerini listeler (yanındaki yazıyla birlikte) */
+function fillPoints() {
+  const box = $('ptList'); box.innerHTML = '';
+  const n0 = (SN && SN.kind) ? SN.kind.length : 0, ids = [];
+  for (let i = 0; i < n0; i++) if (SN.kind[i] === 4) ids.push(i);
+  const lbl = new Map();
+  (SN && SN.labels || []).forEach(l => lbl.set(l.p[0].toFixed(4) + ',' + l.p[1].toFixed(4) + ',' + l.p[2].toFixed(4), l.text));
+  $('ptCount').textContent = ids.length ? '(' + ids.length.toLocaleString('tr-TR') + ')' : '(yok)';
+  const MAX = 600;
+  ids.slice(0, MAX).forEach((i, k) => {
+    const p = [SN.pts[i * 3], SN.pts[i * 3 + 1], SN.pts[i * 3 + 2]], w = worldOf(p);
+    const ly = curRes.layers[SN.layer[i]];
+    const txt = lbl.get(p[0].toFixed(4) + ',' + p[1].toFixed(4) + ',' + p[2].toFixed(4));
+    const r = document.createElement('div'); r.className = 'ptrow';
+    r.innerHTML = '<b>' + (k + 1) + '</b> ' + (txt ? '<span class="pt">' + esc(txt) + '</span> ' : '') + '<span class="pl">' + esc(ly ? ly.name : '') + '</span><br><span class="pc">' + fmt(w[0]) + ' · ' + fmt(w[1]) + ' · ' + fmt(w[2]) + '</span>';
+    r.onclick = () => { const pt = { id: 'point', p, sx: 0, sy: 0 }; commitPick(pt); setPivot(pt, true); setCoord(pt, false); };
+    box.appendChild(r);
+  });
+  if (ids.length > MAX) { const m = document.createElement('div'); m.className = 'ptrow'; m.textContent = '… ilk ' + MAX + ' nokta listelendi; diğerleri için ekrandan dokunun.'; box.appendChild(m); }
+  if (!ids.length) box.innerHTML = '<div class="ptrow">Bu dosyada Point nesnesi yok.</div>';
+}
+/* Sadece dosyadaki Point nesnelerini yakalar */
+function findFilePoint(sx, sy) {
+  const sv = SNAPS.map(x => x.on), mo = masterOn;
+  SNAPS.forEach(x => x.on = (x.id === 'point')); masterOn = true;
+  try { return findSnap(sx, sy, { touch: true, surf: false }); }
+  finally { SNAPS.forEach((x, i) => x.on = sv[i]); masterOn = mo; }
+}
+
 let measureOn = false, mPts = [];
 function measureText() {
   const t = $('coordTxt');
@@ -1401,6 +1674,7 @@ function measureText() {
 }
 function setMeasure(on) {
   measureOn = on; mPts = []; $('btnMeasure').classList.toggle('primary', on);
+  updateDock();
   if (on) measureText(); else setCoord(picked, false);
 }
 $('btnMeasure').onclick = () => setMeasure(!measureOn);
@@ -1411,7 +1685,7 @@ function commitPick(pt) {
   setCoord(pt, false);
 }
 /* Çift tıklama: noktaya yaklaş (mesafe ~%45'e iner) ve artık o noktanın etrafında dön */
-function setPivot(pt) {
+function setPivot(pt, near) {
   const P = new THREE.Vector3(pt.p[0], pt.p[1], pt.p[2]);
   const dir = camera.position.clone().sub(P);
   const d = dir.length();
@@ -1429,7 +1703,7 @@ function setPivot(pt) {
     if (best.length) sc = Math.sqrt(best[best.length - 1]);
   }
   const floor = Math.max(modelSize * 2e-5, 1e-3);
-  const nd = Math.min(d, Math.max(sc * 2.5, floor));
+  const nd = near ? Math.min(d, 0.5) : Math.min(d, Math.max(sc * 2.5, floor));   // nokta modunda ~50 cm
   dir.normalize();
   zoomDest = { target: P, pos: P.clone().addScaledVector(dir, nd) };
   controls.minDistance = Math.max(floor * 0.2, 1e-4);
@@ -1444,14 +1718,15 @@ $('btnCopy').onclick = () => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => { prompt('Kopyalayın:', txt); });
   else prompt('Kopyalayın:', txt);
 };
-addEventListener('keydown', e => { if (e.key === 'Escape') { picked = null; hover = null; setCoord(null); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { picked = null; hover = null; if (objMode) { selectObj(null); setTool('obj'); } else setCoord(null); } });
 
 const dom = renderer.domElement;
+let prevSel = null;
 let down = null, lastTap = { t: 0, x: 0, y: 0 }, hoverPending = false, lastMouse = null;
 let hoverCost = 0, hoverT = 0;      // büyük dosyada önizlemeyi kendiliğinden seyrekleştirir
 dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hover = null; });
 dom.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || e.buttons) return;
+  if (e.pointerType !== 'mouse' || e.buttons || (objMode && !measureOn)) return;
   lastMouse = { x: e.clientX, y: e.clientY };
   if (hoverPending) return;
   if (performance.now() - hoverT < hoverCost * 2) return;       // ağır dosyada her harekette hesaplama
@@ -1460,7 +1735,7 @@ dom.addEventListener('pointermove', e => {
     hoverPending = false;
     if (!lastMouse || !SN) return;
     const t0 = performance.now();
-    hover = findSnap(lastMouse.x, lastMouse.y, { touch: false, surf: false });
+    hover = (tool === 'pt' && !measureOn) ? findFilePoint(lastMouse.x, lastMouse.y) : findSnap(lastMouse.x, lastMouse.y, { touch: false, surf: false });
     hoverCost = performance.now() - t0; hoverT = performance.now();
     if (hover) setCoord(hover, true); else if (picked) setCoord(picked, false); else setCoord(null);
   });
@@ -1473,14 +1748,42 @@ dom.addEventListener('pointerup', e => {
   down = null;
   if (moved > 8 || held > 650) return;                       // sürükleme = döndürme, tıklama değil
   const touch = e.pointerType !== 'mouse';
-  const pt = findSnap(e.clientX, e.clientY, { touch, surf: true });
   const now = performance.now();
-  const dbl = (now - lastTap.t < 380) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24;
+  const dbl = (now - lastTap.t < 380) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+  if (objMode && !measureOn && curRes && curRes.objs) {
+    if (dbl) {                                                   // çift dokunuş: ekranın neresi olursa olsun seçili nesneye yaklaş
+      lastTap = { t: 0, x: 0, y: 0 };
+      const target = prevSel !== null ? prevSel : selObj;
+      if (target !== null) { if (selObj !== target) selectObj(target); zoomToObj(target); }
+      else { fit(); }
+      return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    prevSel = selObj;
+    const o = pickObjectAt(e.clientX, e.clientY);
+    if (o >= 0) { objPt = findSnap(e.clientX, e.clientY, { touch: true, surf: true }); picked = objPt; selectObj(o); }   // boş yere dokunmak seçimi bozmaz
+    return;
+  }
+  if (tool === 'pt' && !measureOn) {                           // nokta modu: tek dokunuş = seç, ekranın her yerine çift dokunuş = seçili noktaya yaklaş
+    if (dbl) {
+      lastTap = { t: 0, x: 0, y: 0 };
+      const tg = prevPt || picked;
+      if (tg) { picked = tg; setCoord(tg, false); setPivot(tg, true); } else fit();
+      return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    prevPt = picked;
+    const q = findFilePoint(e.clientX, e.clientY);
+    if (q) commitPick(q);                                      // boş yere dokunmak seçimi bozmaz
+    else if (!picked) $('coordTxt').innerHTML = '<span class="pre">Yakında nokta yok. Başka bir noktaya dokunun veya listeden seçin.</span>';
+    return;
+  }
+  const pt = (tool === 'pt' && !measureOn) ? findFilePoint(e.clientX, e.clientY) : findSnap(e.clientX, e.clientY, { touch, surf: true });
   lastTap = dbl ? { t: 0, x: 0, y: 0 } : { t: now, x: e.clientX, y: e.clientY };
-  if (!pt) { if (dbl) fit(); return; }
+  if (!pt) { if (dbl) fit(); else if (tool === 'pt' && !measureOn) $('coordTxt').innerHTML = '<span class="pre">Yakında nokta yok. Başka bir noktaya dokunun veya listeden seçin.</span>'; return; }
   if (dbl && measureOn && mPts.length) mPts.pop();           // çift tıklama = yaklaş, ölçüm noktası ekleme
   else commitPick(pt);
-  if (dbl) { if (measureOn) { picked = pt; measureText(); } setPivot(pt); }                                     // çift tıklama: kamera bu noktanın etrafında döner
+  if (dbl) { if (measureOn) { picked = pt; measureText(); } setPivot(pt); }
 });
 
 /* ---------------------------------------------------- 6) ÇİZİM DÖNGÜSÜ */
@@ -1685,9 +1988,11 @@ window.__hc = {
   setSnap: (id, on) => { SNAP[id].on = on; },
   setMode: (m) => { mode = m; $('selMode').value = m; applyMode(); },
   commit: (pt) => commitPick(pt), setPivot, tick: () => { if (zoomDest) { controls.target.copy(zoomDest.target); camera.position.copy(zoomDest.pos); zoomDest = null; } },
+  pickAt: (x, y) => pickObjectAt(x, y), select: selectObj, zoomObj: zoomToObj, sel: () => selObj, objMode: () => objMode, setObjMode, setTool, tool: () => tool,
   camDist: () => camera.position.distanceTo(controls.target),
   target: () => controls.target.toArray(),
 };
+} catch (err) { console.error(err); window.__fatal && window.__fatal(err); }
 });
 </script>
 
