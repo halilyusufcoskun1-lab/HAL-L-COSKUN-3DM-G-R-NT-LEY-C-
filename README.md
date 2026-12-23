@@ -5,12 +5,12 @@ PROGRAMIN BAŞTAN SONA KULLANIM KILAVUZU
 UYGULAMA ADRESİ (HERKES BU ADRESİ KULLANIR, HİÇ DEĞİŞMEZ)
 https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html
 
-SON SÜRÜM LİNKİ (v68, eski sürüm gelirse bunu aç)
-https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=69
+SON SÜRÜM LİNKİ (v72, eski sürüm gelirse bunu aç)
+https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=73
 
 Telefonda: bu adresi Safari'de aç > Paylaş > "Ana Ekrana Ekle".
 Bilgisayarda: adresi Edge/Chrome'da aç, sık kullanılanlara ekle.
-Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v68).
+Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v72).
 
 İÇİNDEKİLER
  1  Telefonda kullanım ve ana ekran kutuları
@@ -377,7 +377,7 @@ OpenStreetMap. Gerekli kaynak bilgileri harita köşesinde görünür.
  GitHub'a şu dosyaları da yükle (hepsi aynı klasörde, HTML ile yan yana):
    HC3DM-Tam-Kod.html, sw.js, manifest.webmanifest, hc-192.png, hc-512.png, hc-maskable-512.png
  Telefonda (Chrome):
-   1) Adresi aç (?v=69 linkiyle). 1 dakika bekle.
+   1) Adresi aç (?v=73 linkiyle). 1 dakika bekle.
    2) Uygulamada Çevrimdışı Çalışma kutusuna gir -> "Ana ekrana ekle" düğmesine dokun.
       (Düğme çalışmazsa Chrome'un sağ üstündeki ⋮ menüsü -> "Uygulamayı yükle" / "Ana ekrana ekle".)
    3) HC 3DM simgesi ana ekrana ve uygulama listesine gelir; adres çubuğu olmadan tam ekran açılır.
@@ -385,3 +385,15 @@ OpenStreetMap. Gerekli kaynak bilgileri harita köşesinde görünür.
    WhatsApp'taki .3dm / .hc3dm dosyasına dokun -> Paylaş / Birlikte aç -> "HC 3DM" seç.
    Dosya uygulamada açılır. Listede görünmezse dosyayı telefona kaydedip "Dosya Aç" ile seç.
  iPhone'da: Safari -> Paylaş -> Ana Ekrana Ekle (değişmedi).
+
+16. BİLGİSAYARDA UYGULAMA OLARAK KULLANMA (v69)
+ Edge: ⋯ menüsü -> Diğer araçlar -> Uygulamalar -> Bu siteyi uygulama olarak yükle
+ (veya adres çubuğundaki "Uygulamayı yükle" simgesi). Masaüstü kısayolu ve görev çubuğu kutularını işaretle.
+ Chrome: ⋮ -> Yayınla ve paylaş -> HC 3DM'yi yükle.
+ Geniş ekranda ana menü bilgisayar düzenine geçer: solda başlık ve resim, sağda 12 kutu.
+
+17. UYGULAMA OLARAK YÜKLE (v72)
+ Ana menüde "Çevrimdışı Çalışma / Yükle" kutusuna gir. Orada:
+   - Windows ve Android (Chrome / Edge): "Uygulama olarak yükle" düğmesine bas, çıkan soruyu onayla.
+   - iPhone / iPad (Safari): Paylaş düğmesi -> "Ana Ekrana Ekle". (Apple siteye yükle düğmesi koydurmaz.)
+ Uygulama yüklüyse kutuda "Uygulama bu cihaza yüklü" yazar.
