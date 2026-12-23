@@ -247,8 +247,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v82</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v82</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v84</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v84</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -893,9 +893,10 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tCvt"><span class="ic">🗜️</span><span class="tx">Dönüştür<br>3DM → HC3DM</span><span class="ar">›</span></button>
     <button class="tile" id="tDuy"><span class="ic">🔔</span><span class="tx">Duyurular</span><span class="ar">›</span></button>
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
+    <button class="tile" id="tTr" style="grid-column:1/-1;flex-direction:row;gap:12px;min-height:0;padding:14px 12px"><span class="ic">📲</span><span class="tx">Dosya Transfer &nbsp;<small style="opacity:.75;font-weight:500">cihazdan cihaza, sunucusuz</small></span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v82 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v84 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="mk">
   <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas><canvas id="mkLive"></canvas>
   <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
@@ -969,7 +970,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v82',
+      sürüm: 'v84',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3258,6 +3259,257 @@ function updateLabels3D() {
   window.__mk = { S, open, close };
 })();
 
+
+/* ---------- Dosya Transfer: cihazdan cihaza (WebRTC), dosya hiçbir sunucuya yüklenmez ----------
+   Gönderen cihazın hafızasından/diskinden okunur, alıcı cihazın diskine yazılır. Sunucu (Firebase) yalnızca bağlantı bilgisini (birkaç KB) iletir. */
+(() => {
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CH = 16384, BLK = 1048576, WIN = 32 * 1048576, ACK = 8 * 1048576;
+  const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  const T = { st: 'idle', pc: null, dc: null, code: '', db: '', files: [], R: null, sent: 0, acked: 0, tot: 0, done: 0, t0: 0, msg: '', saved: [], wl: null, alive: false, cancel: false };
+  const fmt = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const tmf = s => { s = Math.max(0, Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ' sa ' : '') + (s >= 60 ? Math.floor(s % 3600 / 60) + ' dk ' : '') + (s % 60) + ' sn'; };
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const safe = n => (String(n).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 180) || 'dosya');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const rnd = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return [...a].map(x => AL[x % 32]).join(''); };
+  const linkOf = c => location.origin + location.pathname + '?aktar=' + c;
+  const optsOK = () => !!(window.RTCPeerConnection);
+  async function dbBase() {
+    if (T.db) return T.db;
+    const r = await fetch(new URL('sayac.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json(); const db = String((j && j.db) || '').replace(/\/+$/, '');
+    if (!/^https:\/\/[A-Za-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db)) throw new Error('db');
+    return (T.db = db);
+  }
+  const dbPut = async (k, v) => { const b = await dbBase(); const r = await fetch(b + '/aktarim/' + T.code + '/' + k + '.json', { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error('put' + r.status); };
+  const dbGet = async k => { const b = await dbBase(); const r = await fetch(b + '/aktarim/' + T.code + '/' + k + '.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('get' + r.status); return r.json(); };
+  const dbDel = async () => { try { const b = await dbBase(); await fetch(b + '/aktarim/' + T.code + '.json', { method: 'DELETE', keepalive: true }); } catch (_) {} };
+  const gathered = pc => new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const f = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', f); res(); } };
+    pc.addEventListener('icegatheringstatechange', f); setTimeout(res, 5000);
+  });
+  async function wake(on) { try { if (on && navigator.wakeLock) T.wl = await navigator.wakeLock.request('screen'); else if (T.wl) { await T.wl.release(); T.wl = null; } } catch (_) {} }
+  const beforeUnload = e => { if (T.alive) { e.preventDefault(); e.returnValue = ''; } };
+  addEventListener('beforeunload', beforeUnload);
+  function reset(keepMsg) {
+    T.alive = false; wake(false);
+    try { if (T.dc) { T.dc.onmessage = T.dc.onclose = T.dc.onopen = null; T.dc.close(); } } catch (_) {}
+    try { if (T.pc) { T.pc.onconnectionstatechange = null; T.pc.close(); } } catch (_) {}
+    if (T.code && T.st !== 'idle') dbDel();
+    T.pc = T.dc = null; T.R = null; T.files = []; T.sent = T.acked = T.tot = T.done = 0; T.cancel = false;
+    if (!keepMsg) T.msg = '';
+  }
+  function fail(msg) { T.st = 'err'; T.msg = msg; const R = T.R; T.alive = false; wake(false); try { if (R && R.sink && R.sink.abort) R.sink.abort(); } catch (_) {} try { if (T.dc) T.dc.close(); if (T.pc) T.pc.close(); } catch (_) {} dbDel(); render(); }
+  const WARN = '<div style="margin-top:12px;background:#5a1f1f;border:2px solid #ff6b5a;border-radius:12px;padding:10px 12px;color:#fff;font-size:13.5px;line-height:1.6">⚠ <b>Aktarım bitene kadar:</b><br>• ekranı kapatmayın, <b>tuş kilidine almayın</b><br>• uygulamadan çıkmayın, başka uygulamaya / sekmeye geçmeyin<br>• telefonu mümkünse şarjda tutun<br><span style="opacity:.85">Bunlar yapılırsa aktarım durur. Bu uygulama hatası değildir; baştan başlatmanız gerekir.</span></div>';
+  let hid = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { if (T.st === 'xfer') hid = true; } else if (hid) { hid = false; if (T.st === 'xfer') { T.msg = '⚠ Uygulamadan çıkıldı / ekran kapandı. Aktarım durmuş olabilir; ilerlemiyorsa baştan başlatın.'; prog(true); } } });
+  const netMsg = 'Bu ağda doğrudan bağlantı kurulamadı (mobil veri, şirket veya misafir ağı olabilir). İki cihazı da aynı Wi-Fi’ye alın ya da birinde mobil veriyi kapatıp tekrar deneyin.';
+  function watch(pc) {
+    pc.onconnectionstatechange = () => {
+      const s = pc.connectionState;
+      if (s === 'failed') fail(T.st === 'xfer' ? 'Bağlantı koptu. Aktarım yarım kaldı; baştan başlatın.' : netMsg);
+      else if (s === 'disconnected' && T.st === 'xfer') { T.msg = 'Bağlantı zayıfladı, bekleniyor…'; render(); }
+    };
+  }
+  /* ---------------------------------------------------------------- ARAYÜZ */
+  function body() { return document.getElementById('trBody'); }
+  function render() {
+    const b = body(); if (!b) return;
+    if (T.st === 'idle') {
+      b.innerHTML = '<div class="msg">Dosyalar <b>doğrudan cihazdan cihaza</b> gider. Hiçbir yere yüklenmez; gönderen cihazın hafızası, alan cihazın diski kullanılır (büyük dosyalar için de uygundur).</div>' +
+        '<button class="go" id="trSendB">📤 Dosya gönder</button><input id="trPick" type="file" multiple style="display:none">' +
+        '<div class="msg" style="margin-top:16px"><b>📥 Gelen dosya için kod</b> (ya da size gelen linke dokunun)</div>' +
+        '<input id="trCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="8 harfli kod" style="width:100%;margin-top:8px;padding:12px;font-size:20px;letter-spacing:4px;text-align:center;text-transform:uppercase;border-radius:10px;border:1px solid rgba(190,150,255,.6);background:#1d0a33;color:#fff;font-family:inherit">' +
+        '<button class="go alt" id="trGet">Bağlan</button>' +
+        '<div class="note">Gönderen cihazda uygulama açık ve internet bağlı kalmalıdır. İki cihaz aynı Wi-Fi’deyse en hızlısı olur. Telefonda ekran uyumasın.</div>' +
+        (T.msg ? '<div class="msg" style="color:#ffb3a8">' + T.msg + '</div>' : '');
+      $('trSendB').onclick = () => $('trPick').click();
+      $('trPick').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) startSend(f); };
+      $('trGet').onclick = () => { const c = $('trCode').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{8}$/.test(c)) { T.msg = 'Kod 8 karakterdir (örnek: K7M2QX4R).'; render(); return; } startRecv(c); };
+    } else if (T.st === 'wait') {
+      b.innerHTML = '<div class="msg">Karşı tarafa bu kodu ya da linki gönderin:</div>' +
+        '<div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:10px 0;color:var(--altin)">' + T.code + '</div>' +
+        '<div class="msg" style="font-size:12px;word-break:break-all">' + esc2(linkOf(T.code)) + '</div>' +
+        '<button class="go" id="trShare">🔗 Linki paylaş (WhatsApp…)</button><button class="go alt" id="trCopy">📋 Linki kopyala</button>' +
+        '<div class="msg">Gönderilecek: <b>' + T.files.length + ' dosya · ' + fmt(T.tot) + '</b><br>⏳ Karşı tarafın bağlanması bekleniyor… <b>Bu uygulamayı açık tutun.</b></div>' + WARN +
+        '<button class="go alt" id="trCancel">İptal</button>' + (T.msg ? '<div class="msg" style="color:#ffb3a8">' + T.msg + '</div>' : '');
+      $('trShare').onclick = async () => { const t = 'HC 3DM dosya transferi: ' + linkOf(T.code) + '  (Kod: ' + T.code + ')\nGönderen cihazın uygulaması açık olmalı.'; try { if (navigator.share) await navigator.share({ text: t }); else throw 0; } catch (e) { if (!e || e.name !== 'AbortError') { try { await navigator.clipboard.writeText(t); T.msg = 'Link kopyalandı.'; } catch (_) {} render(); } } };
+      $('trCopy').onclick = async () => { try { await navigator.clipboard.writeText(linkOf(T.code)); T.msg = 'Link kopyalandı ✔'; } catch (_) { T.msg = 'Kopyalanamadı; linki elle seçin.'; } render(); };
+      $('trCancel').onclick = cancel;
+    } else if (T.st === 'conn') {
+      b.innerHTML = '<div class="msg">🔗 Bağlanılıyor… <b>' + esc2(T.msg || '') + '</b></div><button class="go alt" id="trCancel">İptal</button>'; $('trCancel').onclick = cancel;
+    } else if (T.st === 'offer') {
+      const R = T.R;
+      b.innerHTML = '<div class="msg"><b>Gelen dosyalar</b> (' + R.files.length + ' adet · ' + fmt(R.total) + ')</div>' +
+        '<div class="msg" style="max-height:160px;overflow:auto">' + R.files.map(f => '• ' + esc2(f.name) + ' — ' + fmt(f.size)).join('<br>') + '</div>' +
+        WARN + '<button class="go" id="trAcc">✔ Kabul et ve kaydet</button><button class="go alt" id="trNo">Reddet</button>' +
+        (T.msg ? '<div class="msg" style="color:#ffb3a8">' + T.msg + '</div>' : '');
+      $('trAcc').onclick = accept; $('trNo').onclick = cancel;
+    } else if (T.st === 'xfer') {
+      b.innerHTML = '<div class="msg" id="trTit">' + (T.mode === 's' ? '📤 Gönderiliyor' : '📥 Alınıyor') + '</div>' +
+        '<div style="height:16px;background:#1d0a33;border-radius:8px;overflow:hidden;margin-top:8px;border:1px solid rgba(190,150,255,.5)"><div id="trBar" style="height:100%;width:0;background:#ffd400"></div></div>' +
+        '<div class="msg" id="trTxt"></div>' + WARN + '<div class="note">Bu pencereyi kapatsanız da aktarım sürer; uygulamadan çıkmayın.</div>' +
+        '<button class="go alt" id="trCancel">İptal</button>'; $('trCancel').onclick = cancel; prog(true);
+    } else if (T.st === 'done') {
+      b.innerHTML = '<div class="msg" style="font-size:16px">✅ <b>Tamamlandı</b><br>' + (T.mode === 's' ? T.files.length + ' dosya gönderildi (' + fmt(T.tot) + ').' : esc2(T.saved.join(', ')) + '<br>Kaydedildi (İndirilenler veya seçtiğiniz klasör).') + '</div><button class="go" id="trBack">Tamam</button>';
+      $('trBack').onclick = () => { T.st = 'idle'; T.msg = ''; render(); };
+    } else if (T.st === 'err') {
+      b.innerHTML = '<div class="msg" style="color:#ffb3a8">⚠ ' + T.msg + '</div><button class="go" id="trBack">Geri</button>';
+      $('trBack').onclick = () => { reset(); T.st = 'idle'; render(); };
+    }
+  }
+  let lastP = 0, lastB = 0, lastT = 0, spd = 0;
+  function prog(force) {
+    const now = performance.now(); if (!force && now - lastP < 250) return; lastP = now;
+    const bar = document.getElementById('trBar'), tx = document.getElementById('trTxt'); if (!bar || !tx) return;
+    const d = T.mode === 's' ? T.sent : T.R ? T.R.got : 0, tot = T.tot || 1;
+    if (now - lastT > 1000 || !lastT) { spd = lastT ? (d - lastB) / ((now - lastT) / 1000) : 0; lastB = d; lastT = now; }
+    bar.style.width = Math.min(100, d / tot * 100).toFixed(1) + '%';
+    const eta = spd > 1000 ? (tot - d) / spd : 0;
+    tx.innerHTML = '<b>' + fmt(d) + '</b> / ' + fmt(tot) + ' (%' + Math.min(100, d / tot * 100).toFixed(0) + ')' + (spd > 1000 ? ' · ' + fmt(spd) + '/sn · kalan ' + tmf(eta) : '') + (T.msg ? '<br>' + T.msg : '');
+  }
+  function cancel() {
+    try { if (T.dc && T.dc.readyState === 'open') T.dc.send(JSON.stringify({ t: 'x' })); } catch (_) {}
+    T.cancel = true; reset(); T.st = 'idle'; T.msg = 'İptal edildi.'; render();
+  }
+  window.trOpen = function () {
+    openSheet('<h2>📲 Dosya Transfer <span class="x">✕</span></h2><div id="trBody"></div>');
+    if (!optsOK()) { T.st = 'err'; T.msg = 'Bu tarayıcı doğrudan aktarımı desteklemiyor.'; }
+    render();
+  };
+  /* ---------------------------------------------------------------- GÖNDEREN */
+  async function startSend(files) {
+    reset(); T.mode = 's'; T.files = files; T.tot = files.reduce((a, f) => a + f.size, 0); T.code = rnd(); T.st = 'conn'; T.msg = 'Hazırlanıyor'; render();
+    try {
+      await dbBase();
+      const pc = new RTCPeerConnection({ iceServers: ICE }); T.pc = pc; watch(pc);
+      const dc = pc.createDataChannel('f'); dc.binaryType = 'arraybuffer'; T.dc = dc;
+      dc.onopen = () => { if (!T.alive) return; dc.send(JSON.stringify({ t: 'h', files: T.files.map(f => ({ name: f.name, size: f.size })) })); };
+      dc.onmessage = ev => sctl(JSON.parse(ev.data));
+      dc.onclose = () => { if (T.alive && T.st !== 'done') fail('Bağlantı kapandı.'); };
+      await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+      await dbPut('o', JSON.stringify(pc.localDescription));
+      T.alive = true; wake(true); T.st = 'wait'; T.msg = ''; render();
+      const t0 = Date.now();
+      while (T.alive && T.pc === pc) {
+        let a = null; try { a = await dbGet('a'); } catch (_) {}
+        if (a) { await pc.setRemoteDescription(JSON.parse(a)); T.st = 'conn'; T.msg = ''; render(); dbDel(); return; }
+        if (Date.now() - t0 > 15 * 60000) { fail('Süre doldu: karşı taraf bağlanmadı. Yeniden deneyin.'); return; }
+        await sleep(1500);
+      }
+    } catch (e) { fail(e && e.message === 'db' ? 'Bağlantı hizmeti ayarlı değil (sayac.json). Önce Firebase kurallarını güncelleyin.' : 'Bağlantı hizmetine ulaşılamadı. İnternetinizi kontrol edin.'); }
+  }
+  async function sctl(m) {
+    if (m.t === 'go') { T.st = 'xfer'; T.msg = ''; T.t0 = performance.now(); lastT = 0; render(); pump(); }
+    else if (m.t === 'p') T.acked = m.n;
+    else if (m.t === 'k') T.kq && T.kq(m.i);
+    else if (m.t === 'x') { T.alive = false; reset(); T.st = 'idle'; T.msg = 'Karşı taraf iptal etti.'; render(); }
+    else if (m.t === 'err') fail('Karşı tarafta hata: ' + esc2(m.m || ''));
+  }
+  async function pump() {
+    const dc = T.dc; dc.bufferedAmountLowThreshold = 1048576;
+    const bp = async () => { while (T.alive && (dc.bufferedAmount > 4 * 1048576 || T.sent - T.acked > WIN)) { await new Promise(r => { const f = () => { dc.onbufferedamountlow = null; r(); }; dc.onbufferedamountlow = f; setTimeout(f, 40); }); } };
+    try {
+      for (let i = 0; i < T.files.length; i++) {
+        const f = T.files[i]; dc.send(JSON.stringify({ t: 'f', i, name: f.name, size: f.size }));
+        const kd = new Promise(r => { T.kq = j => { if (j === i) r(); }; });
+        for (let off = 0; off < f.size && T.alive;) {
+          const end = Math.min(off + BLK, f.size), blk = await f.slice(off, end).arrayBuffer();
+          for (let q = 0; q < blk.byteLength; q += CH) { await bp(); if (!T.alive) return; const part = new Uint8Array(blk, q, Math.min(CH, blk.byteLength - q)); dc.send(part); T.sent += part.byteLength; }
+          off = end; prog();
+        }
+        if (!T.alive) return;
+        dc.send(JSON.stringify({ t: 'e', i })); await kd;
+      }
+      dc.send(JSON.stringify({ t: 'done' })); T.st = 'done'; T.alive = false; wake(false); prog(true); render();
+    } catch (e) { if (T.alive) fail('Gönderim hatası: ' + esc2(e && e.message || e)); }
+  }
+  /* ---------------------------------------------------------------- ALICI */
+  async function startRecv(code) {
+    reset(); T.mq = Promise.resolve(); T.mode = 'r'; T.code = code; T.st = 'conn'; T.msg = 'Aranıyor'; render(); T.saved = [];
+    try {
+      await dbBase(); let o = null;
+      try { o = await dbGet('o'); } catch (_) { throw new Error('net'); }
+      if (!o) { fail('Bu kod bulunamadı ya da süresi doldu. Göndereni kontrol edin.'); return; }
+      const pc = new RTCPeerConnection({ iceServers: ICE }); T.pc = pc; watch(pc);
+      pc.ondatachannel = ev => {
+        const dc = ev.channel; dc.binaryType = 'arraybuffer'; T.dc = dc;
+        dc.onmessage = ev => { T.mq = (T.mq || Promise.resolve()).then(() => rmsg(ev)).catch(e => fail('Alma hatası: ' + esc2(e && e.message || e))); }; dc.onclose = () => { if (T.alive && T.st !== 'done') fail('Bağlantı kapandı. Gönderen uygulamayı kapatmış olabilir.'); };
+      };
+      T.alive = true; wake(true);
+      await pc.setRemoteDescription(JSON.parse(o)); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+      T.msg = 'Bağlanıyor'; render();
+      await dbPut('a', JSON.stringify(pc.localDescription));
+      setTimeout(() => { if (T.st === 'conn' && T.pc === pc) fail(netMsg); }, 40000);
+    } catch (e) { fail(e && e.message === 'db' ? 'Bağlantı hizmeti ayarlı değil (sayac.json).' : 'Bağlantı hizmetine ulaşılamadı. İnternetinizi kontrol edin.'); }
+  }
+  async function rmsg(ev) {
+    const R = T.R;
+    if (typeof ev.data === 'string') {
+      const m = JSON.parse(ev.data);
+      if (m.t === 'h') { T.R = { files: m.files.map(f => ({ name: safe(f.name), size: +f.size || 0 })), total: m.files.reduce((a, f) => a + (+f.size || 0), 0), got: 0, written: 0, lastAck: 0, q: Promise.resolve(), sink: null, mode: '', cur: -1 }; T.tot = T.R.total; T.st = 'offer'; T.msg = ''; render(); }
+      else if (m.t === 'f') { await openSink(m.i); }
+      else if (m.t === 'e') { await endFile(m.i); }
+      else if (m.t === 'done') { T.st = 'done'; T.alive = false; wake(false); dbDel(); render(); }
+      else if (m.t === 'x') { T.alive = false; reset(); T.st = 'idle'; T.msg = 'Karşı taraf iptal etti.'; render(); }
+      return;
+    }
+    if (!R || !R.sink) return;
+    const buf = ev.data, s = R.sink; R.got += buf.byteLength; s.n += buf.byteLength;
+    R.q = R.q.then(() => s.write(buf)).then(() => { R.written += buf.byteLength; if (R.written - R.lastAck >= ACK) { R.lastAck = R.written; try { T.dc.send(JSON.stringify({ t: 'p', n: R.written })); } catch (_) {} } }).catch(e => fail('Dosya yazılamadı: ' + esc2(e && e.message || e) + ' (yer yetmemiş olabilir).'));
+    prog();
+  }
+  async function accept() {
+    const R = T.R; if (!R) return;
+    try {
+      const pick = !!window.showSaveFilePicker;
+      if (pick && R.files.length === 1) {
+        const hd = await window.showSaveFilePicker({ suggestedName: R.files[0].name }); R.mode = 'pick1'; R.h1 = hd;
+      } else if (window.showDirectoryPicker && R.files.length > 1) {
+        R.dir = await window.showDirectoryPicker({ mode: 'readwrite' }); R.mode = 'dir';
+      } else if (navigator.storage && navigator.storage.getDirectory && window.FileSystemFileHandle && FileSystemFileHandle.prototype.createWritable) {
+        const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+        if (est && est.quota && est.quota - est.usage < R.total * 1.02) { T.msg = 'Bu cihazda yeterli boş yer yok (' + fmt(Math.max(0, est.quota - est.usage)) + ' kullanılabilir). Yer açıp tekrar deneyin.'; render(); return; }
+        R.mode = 'opfs'; R.root = await navigator.storage.getDirectory();
+      } else {
+        if (R.total > 1.5 * 1073741824) { T.msg = 'Bu tarayıcı bu boyutu alamaz (en çok ≈1,5 GB). Bilgisayarda Chrome/Edge kullanın.'; render(); return; }
+        R.mode = 'mem';
+      }
+    } catch (e) { if (e && e.name === 'AbortError') { T.msg = 'Kayıt yeri seçilmedi.'; render(); return; } T.msg = 'Kayıt yeri hazırlanamadı: ' + esc2(e && e.message || e); render(); return; }
+    T.st = 'xfer'; T.t0 = performance.now(); lastT = 0; render();
+    T.dc.send(JSON.stringify({ t: 'go' }));
+  }
+  async function openSink(i) {
+    const R = T.R, f = R.files[i]; R.cur = i; let s;
+    if (R.mode === 'pick1') { const w = await R.h1.createWritable(); s = { kind: 'w', n: 0, name: f.name, write: b => w.write(b), close: () => w.close(), abort: () => w.abort() }; }
+    else if (R.mode === 'dir') { const fh = await R.dir.getFileHandle(f.name, { create: true }); const w = await fh.createWritable(); s = { kind: 'w', n: 0, name: f.name, write: b => w.write(b), close: () => w.close(), abort: () => w.abort() }; }
+    else if (R.mode === 'opfs') { const tmp = 'hc-aktarim-' + Date.now() + '-' + i; const fh = await R.root.getFileHandle(tmp, { create: true }); const w = await fh.createWritable(); s = { kind: 'opfs', n: 0, name: f.name, fh, tmp, write: b => w.write(b), close: () => w.close(), abort: () => w.abort() }; }
+    else { const parts = []; s = { kind: 'mem', n: 0, name: f.name, parts, write: b => { parts.push(b); return Promise.resolve(); }, close: () => Promise.resolve() }; }
+    R.sink = s;
+  }
+  function dl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); }, 4000); setTimeout(() => URL.revokeObjectURL(url), 30 * 60000); }
+  async function endFile(i) {
+    const R = T.R, s = R.sink, f = R.files[i];
+    try {
+      await R.q; await s.close();
+      if (s.n !== f.size) { fail('Dosya eksik geldi (' + esc2(f.name) + ': ' + fmt(s.n) + ' / ' + fmt(f.size) + '). Yeniden deneyin.'); return; }
+      if (s.kind === 'opfs') { const file = await s.fh.getFile(); dl(URL.createObjectURL(file), s.name); }
+      else if (s.kind === 'mem') { dl(URL.createObjectURL(new Blob(s.parts, { type: 'application/octet-stream' })), s.name); }
+      T.saved.push(f.name); R.sink = null; T.dc.send(JSON.stringify({ t: 'k', i }));
+    } catch (e) { fail('Kaydedilemedi: ' + esc2(e && e.message || e)); }
+  }
+  async function cleanTmp() { try { if (!navigator.storage || !navigator.storage.getDirectory) return; const d = await navigator.storage.getDirectory(); for await (const [n] of d.entries()) if (n.startsWith('hc-aktarim-')) { try { await d.removeEntry(n); } catch (_) {} } } catch (_) {} }
+  $('tTr').onclick = () => { if (T.st === 'idle') cleanTmp(); trOpen(); };
+  /* link ile gelen: ?aktar=KOD */
+  setTimeout(() => {
+    const m = /[?&]aktar=([A-Za-z0-9]{8})/.exec(location.search); if (!m) return;
+    try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    const c = m[1].toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{8}$/.test(c)) return;
+    trOpen(); startRecv(c);
+  }, 1500);
+  window.__tr = { T };
+})();
+
 /* Dışarıdan (Flutter / test) çağrılabilir */
 window.__hc = {
   loadFile,
@@ -4005,7 +4257,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v82';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v84';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -4803,7 +5055,7 @@ function hcAbout() {
     D('Kullanılan açık kaynak yazılımlar', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
     D('Harita ve veri kaynakları', '• Harita verisi: © OpenStreetMap katkıda bulunanları (ODbL)<br>• Vektör harita: OpenFreeMap, OpenMapTiles ve OpenStreetMap verisi<br>• Uydu görüntüsü: Esri World Imagery (© Esri ve veri sağlayıcıları)<br>• Arazi: © OpenTopoMap (CC-BY-SA), veri © OpenStreetMap<br>• Yol tarifi: OSRM ve OpenStreetMap Almanya (FOSSGIS) servisleri<br><br>Bu servisler üçüncü kişilere aittir ve kendi kullanım şartlarına tabidir; sürekliliği ya da doğruluğu garanti edilmez, istedikleri zaman değişebilir ya da kapanabilir.') +
     D('Sorumluluk reddi', 'Uygulama “olduğu gibi” sunulur; hiçbir açık ya da örtülü garanti verilmez. Aplikasyon, koordinat dönüşümü, ölçü, alan, yol tarifi ve konum sonuçları yardımcı bilgidir. Kesin ölçü ve inşaat işlerinde sonuçlar mutlaka resmî yöntemlerle ve kalibre cihazlarla <b>kullanıcı tarafından doğrulanmalıdır</b>. Uygulamanın kullanımından ya da kullanılamamasından doğabilecek zararlardan, yasaların izin verdiği ölçüde, geliştirici sorumlu tutulamaz. Dosyalarınızın yedeğini almak sizin sorumluluğunuzdadır.') +
-    D('Gizlilik', '• Açtığınız .3dm / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
+    D('Gizlilik', '• Açtığınız .3dm / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Dosya Transfer: dosyalar doğrudan iki cihaz arasında şifreli (DTLS) aktarılır, hiçbir sunucuda saklanmaz. Bağlantı kurulurken yalnızca birkaç KB’lık bağlantı bilgisi, geçici bir kodla Firebase üzerinden iletilir ve aktarım başlayınca silinir. Bağlantı gereği karşı taraf sizin ağ adresinizi (IP) görebilir.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
 }
 $('tSet').onclick = () => {
   openSheet('<h2>⚙️ Ayarlar <span class="x">✕</span></h2>' +
