@@ -1,17 +1,16 @@
-[OKU-BENI.txt](https://github.com/user-attachments/files/36723901/OKU-BENI.txt)
-HALİL COŞKUN 3DM - CAD GÖRÜNTÜLEYİCİ
+HALİL 3DM - CAD GÖRÜNTÜLEYİCİ
 PROGRAMIN BAŞTAN SONA KULLANIM KILAVUZU
 ==========================================================
 
 UYGULAMA ADRESİ (HERKES BU ADRESİ KULLANIR, HİÇ DEĞİŞMEZ)
 https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html
 
-SON SÜRÜM LİNKİ (v62, eski sürüm gelirse bunu aç)
-https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=63
+SON SÜRÜM LİNKİ (v68, eski sürüm gelirse bunu aç)
+https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=69
 
 Telefonda: bu adresi Safari'de aç > Paylaş > "Ana Ekrana Ekle".
 Bilgisayarda: adresi Edge/Chrome'da aç, sık kullanılanlara ekle.
-Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v62).
+Sürüm numarası, ☰ menüsünün başlığında yazar (şu an v68).
 
 İÇİNDEKİLER
  1  Telefonda kullanım ve ana ekran kutuları
@@ -112,8 +111,11 @@ BÖLÜM 2 - MODELİ GÖRÜNTÜLEME
                yazılarıyla kalır, geri kalan her şey gizlenir.
                "＋ Ekle" ile izoleye yenisini eklersin, "Hepsi" ile tüm projeyi
                geri getirirsin.
- - Gölgeli, Hayalet ve X-Ray modlarında yüzeyin ARKASINDA kalan point ve
-   yazı numaraları gizlenir. Tel kafes modunda hepsi görünür.
+ - Arkadakiler: ☰ menüsündeki "Arkadakiler: Görünür / Gizli" düğmesi.
+   Görünür (varsayılan): yüzeylerin arkasındaki point ve yazı numaraları da
+   görünür, projeyi çevirmeden hepsini görürsün.
+   Gizli: Gölgeli, Hayalet ve X-Ray modlarında yüzeyin arkasında kalanlar
+   gizlenir. Tel kafes modunda hepsi her zaman görünür. Seçim hatırlanır.
 
 2.3 Kısayollar
  - Tek parmak : döndür      - İki parmak : kaydır / yakınlaştır
@@ -187,8 +189,8 @@ Yeni sürümü yüklemek için:
  5. En alttaki yeşil "Değişiklikleri kaydet" (Commit changes) düğmesine bas.
     Dosya seçmek yetmez, bu düğmeye basmak şart.
  6. 1-2 dakika bekle. Site kendini günceller.
- 7. Siteyi aç. Adresin sonuna ?v=62 gibi bir sayı ekle (her yüklemede sayıyı büyüt: 62, 63...) ki eski sürüm gelmesin:
-    https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=62
+ 7. Siteyi aç. Adresin sonuna ?v=67 gibi bir sayı ekle (her yüklemede sayıyı büyüt: 62, 63...) ki eski sürüm gelmesin:
+    https://halilyusufcoskun1-lab.github.io/HAL-L-COSKUN-3DM-G-R-NT-LEY-C-/HC3DM-Tam-Kod.html?v=67
  8. Güncellendiğini üst menüdeki yeni düğmelerden anlarsın. Eski görünürse
     sayfayı kapatıp yeniden aç ya da sayıyı değiştir.
 
@@ -281,9 +283,12 @@ HAZIRLAMA (TELEFONDA, BİR KEZ, İNTERNETLİ)
  - Dosyalar (.3dm, .hc3dm) telefonda kayıtlıdır; internet gerekmez.
 
 GÜNCELLEME
- - İnternet varken uygulamayı açtığında en yeni sürüm otomatik alınır ve kaydedilir.
- - İnternet yoksa en son kaydedilen sürüm açılır.
- - Sürüm numarasını ☰ menüsünde kontrol et.
+ - Uygulama her açılışta kayıtlı kopyadan ANINDA açılır (internet olsa da olmasa da).
+ - İnternet varsa arkada sadece "değişiklik var mı" diye küçük bir kontrol yapılır.
+   Yeni sürüm varsa indirilir ve ekranın altında "Yeni sürüm indirildi - Yenile"
+   çıkar. "Yenile"ye basınca yeni sürüm açılır. Basmazsan bir sonraki açılışta gelir.
+ - Sürüm numarası ana ekranın altında ve ☰ menüsünde yazar.
+ - Bu özellik için GitHub'daki sw.js dosyasının da yeni sürümü yüklenmeli.
 
 KAYDI SİLMEK
  - "Çevrimdışı Çalışma" > "Çevrimdışı kaydı sil".
@@ -342,12 +347,22 @@ BÖLÜM 13 - BÜYÜK DOSYA: DÖNÜŞTÜR
  dosyayı doğrudan dönüştürmeye çalışma, bellek yetmeyebilir.
 
 
+BÖLÜM 14 - KULLANIM SAYACI (YEŞİL VE MAVİ IŞIK)
+===============================================
+ Ana ekranın sağ üstünde iki küçük ışık ve sayı çıkar:
+   Yeşil = şu an uygulamayı açık tutanlar (son 3 dakika)
+   Mavi  = uygulamayı kullanan toplam cihaz sayısı
+ Kurulum için SAYAC-KURULUM.txt dosyasındaki adımları izle (Firebase, ücretsiz).
+ sayac.json dosyası GitHub'a yüklenmezse ışıklar görünmez, uygulama normal çalışır.
+ Kimlik, IP ya da konum toplanmaz; her cihaza rastgele bir kod verilir.
+
+
 SORUN GİDERME
 =============
  - Ana ekrandaki resim bozuk görünüyorsa v58 ve sonrasını yükle.
  - Dosya açılmıyor        : Adrese ?tani=2 ekleyip açıl ekrandaki kutunun
                             görüntüsünü gönder. iPhone'da Safari kullan.
- - Eski sürüm görünüyor   : Adrese ?v=62 gibi yeni bir sayı ekle.
+ - Eski sürüm görünüyor   : Adrese ?v=67 gibi yeni bir sayı ekle.
  - Harita boş             : İnternet bağlantısını kontrol et. Sokak 3B yüklenmezse
                             Sokak veya Uydu'ya geç.
  - Hedef haritada yanlış yerde : Ayarlar'dan orta meridyeni ve UTM/TM tipini seç.
@@ -356,3 +371,17 @@ SORUN GİDERME
 
 Haritalar: OpenStreetMap, OpenFreeMap, Esri, OpenTopoMap. Yol verisi:
 OpenStreetMap. Gerekli kaynak bilgileri harita köşesinde görünür.
+
+
+15. ANDROID TELEFONDA ANA EKRANA EKLEME (v68)
+ GitHub'a şu dosyaları da yükle (hepsi aynı klasörde, HTML ile yan yana):
+   HC3DM-Tam-Kod.html, sw.js, manifest.webmanifest, hc-192.png, hc-512.png, hc-maskable-512.png
+ Telefonda (Chrome):
+   1) Adresi aç (?v=69 linkiyle). 1 dakika bekle.
+   2) Uygulamada Çevrimdışı Çalışma kutusuna gir -> "Ana ekrana ekle" düğmesine dokun.
+      (Düğme çalışmazsa Chrome'un sağ üstündeki ⋮ menüsü -> "Uygulamayı yükle" / "Ana ekrana ekle".)
+   3) HC 3DM simgesi ana ekrana ve uygulama listesine gelir; adres çubuğu olmadan tam ekran açılır.
+ WhatsApp'tan dosya açma (yalnız Android, uygulama yüklendikten sonra):
+   WhatsApp'taki .3dm / .hc3dm dosyasına dokun -> Paylaş / Birlikte aç -> "HC 3DM" seç.
+   Dosya uygulamada açılır. Listede görünmezse dosyayı telefona kaydedip "Dosya Aç" ile seç.
+ iPhone'da: Safari -> Paylaş -> Ana Ekrana Ekle (değişmedi).
