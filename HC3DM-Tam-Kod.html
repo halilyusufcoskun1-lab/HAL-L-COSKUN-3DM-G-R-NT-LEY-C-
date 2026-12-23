@@ -206,8 +206,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v63</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v63</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v67</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v67</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -218,7 +218,8 @@
     <option value="ghost">Hayalet (Ghosted)</option>
     <option value="xray">X-Ray</option>
   </select>
-  <button class="btn mo4" id="btnPanel">Katmanlar</button></div>
+  <button class="btn mo4" id="btnPanel">Katmanlar</button>
+  <button class="btn mo4" id="btnOcc" title="Yüzeylerin arkasında kalan point ve yazı numaralarını göster / gizle">Arkadakiler: Görünür</button></div>
   <button class="btn primary" id="btnPick" title="Nesne seç">Nesne</button>
   <button class="btn" id="btnPts" title="Dosyadaki Point nesnelerini seç / listele">Nokta</button>
   <button class="btn" id="btnXyz" title="Koordinat sorgula (OSNAP)">Koordinat</button>
@@ -852,7 +853,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v63 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v67 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -902,7 +903,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v63',
+      sürüm: 'v67',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -2686,7 +2687,7 @@ function drawLabel(c, text, x, y, col) {
 const occ = { rt: null, W: 0, H: 0, lin: null, sig: '', on: false, mat: null, buf: null };
 function occPrepare() {
   occ.on = false;
-  if (!modelRoot || mode === 'wire' || !SN || camera.isOrthographicCamera) return;
+  if (store.get('occ_hide', '0') !== '1' || !modelRoot || mode === 'wire' || !SN || camera.isOrthographicCamera) return;
   if (SN._has4 === undefined) { let h = false; const K = SN.kind; for (let i = 0; i < K.length; i++) if (K[i] === 4) { h = true; break; } SN._has4 = h; }
   if (!SN._has4 && !(SN.labels && SN.labels.length)) return;
   camera.updateMatrixWorld();
@@ -3684,7 +3685,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v63';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v67';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -3697,6 +3698,14 @@ async function offState() {
 }
 async function offRefreshBadge() { try { const st = await offState(); $('offSt').textContent = st.k === 'ok' ? '📴 Çevrimdışı hazır ✓' : (st.k === 'file' ? '' : '📴 Çevrimdışı: hazır değil'); } catch (_) {} }
 if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', ev => {
+    if (ev.data !== 'hc-update' || document.getElementById('hcUpd')) return;
+    const d = document.createElement('div'); d.id = 'hcUpd';
+    d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:12px;z-index:99999;background:#3b1a66;color:#fff;border:1px solid #b99bff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+    d.innerHTML = '<span style="flex:1">🔄 Yeni sürüm indirildi.</span><button style="background:#fff;color:#3b1a66;border:0;border-radius:10px;padding:8px 14px;font-weight:700">Yenile</button><button style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
+    const b = d.querySelectorAll('button'); b[0].onclick = () => location.reload(); b[1].onclick = () => d.remove();
+    document.body.appendChild(d);
+  });
   navigator.serviceWorker.register('sw.js').then(() => setTimeout(offRefreshBadge, 2500)).catch(() => setTimeout(offRefreshBadge, 1500));
   addEventListener('online', offRefreshBadge);
 }
@@ -3833,6 +3842,61 @@ function cvtOpen() {
   };
 }
 $('tCvt').onclick = cvtOpen;
+/* ---------- Kullanım sayacı (anonim): yeşil ışık = şu an açık, mavi ışık = uygulamayı kullanan cihaz sayısı ----------
+   Veriler Firebase Realtime Database'e yazılır. Adres sayac.json dosyasından okunur (dosya yoksa özellik kapalıdır).
+   Kimse tanınmaz: cihaza rastgele bir kod verilir, IP adresi ya da kişisel bilgi toplanmaz. */
+const HCS = { db: '', id: '', pill: null, inst: null, instT: 0, busy: false };
+function hcId() {
+  let i = store.get('hc_did', '');
+  if (!i) { i = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); store.set('hc_did', i); }
+  return i;
+}
+function hcPill() {
+  if (HCS.pill) return HCS.pill;
+  const d = document.createElement('div'); d.id = 'hcStat';
+  d.style.cssText = 'position:absolute;top:8px;right:10px;z-index:5;display:none;gap:10px;align-items:center;font:700 12px system-ui,sans-serif;color:#e9ddff;background:rgba(20,6,40,.55);border:1px solid rgba(190,150,255,.45);border-radius:12px;padding:3px 9px;pointer-events:none';
+  d.innerHTML = '<span title="Şu an açık"><i class="hcd" style="background:#27d96b"></i> <b id="hcA">–</b></span><span title="Uygulamayı kullanan cihaz"><i class="hcd" style="background:#3da5ff"></i> <b id="hcI">–</b></span>';
+  const st = document.createElement('style'); st.textContent = '.hcd{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 6px currentColor;vertical-align:baseline}'; document.head.appendChild(st);
+  $('home').appendChild(d); HCS.pill = d; return d;
+}
+async function hcTick() {
+  if (!HCS.db || HCS.busy || document.hidden || !navigator.onLine) return;
+  HCS.busy = true;
+  try {
+    const db = HCS.db, id = HCS.id;
+    await fetch(db + '/aktif/' + id + '.json', { method: 'PUT', body: JSON.stringify({ t: { '.sv': 'timestamp' } }), cache: 'no-store' });
+    if (store.get('hc_reg', '') !== '1') { const rr = await fetch(db + '/kurulu/' + id + '.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }), cache: 'no-store' }); if (rr.ok || rr.status === 401 || rr.status === 403) store.set('hc_reg', '1'); }
+    const hm = $('home'); if (!hm || hm.style.display === 'none') return;
+    const now = await (await fetch(db + '/aktif/' + id + '/t.json', { cache: 'no-store' })).json();
+    const act = await (await fetch(db + '/aktif.json?orderBy=%22t%22&startAt=' + (now - 180000) + '&limitToLast=2000', { cache: 'no-store' })).json();
+    if (HCS.inst === null || Date.now() - HCS.instT > 600000) {
+      const k = await (await fetch(db + '/kurulu.json?shallow=true', { cache: 'no-store' })).json();
+      HCS.inst = k ? Object.keys(k).length : 0; HCS.instT = Date.now();
+    }
+    hcPill().style.display = 'flex';
+    $('hcA').textContent = act ? Object.keys(act).length : 1;
+    $('hcI').textContent = HCS.inst;
+  } catch (_) {} finally { HCS.busy = false; }
+}
+(async function hcStart() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch(new URL('sayac.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json(); const db = String((j && j.db) || '').replace(/\/+$/, '');
+    if (!/^https:\/\/[A-Za-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db)) return;
+    HCS.db = db; HCS.id = hcId();
+    hcTick(); setInterval(hcTick, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) hcTick(); });
+  } catch (_) {}
+})();
+
+(function () {
+  const b = $('btnOcc'); if (!b) return;
+  const lab = () => { b.textContent = store.get('occ_hide', '0') === '1' ? 'Arkadakiler: Gizli' : 'Arkadakiler: Görünür'; };
+  lab();
+  b.onclick = () => { store.set('occ_hide', store.get('occ_hide', '0') === '1' ? '0' : '1'); occ.sig = ''; lab(); try { const m = $('barMore'); if (m) m.classList.remove('open'); } catch (_) {} };
+})();
 
 setTimeout(async () => {
   const hm = document.getElementById('home'); if (!hm || hm.style.display === 'none') return;
