@@ -247,8 +247,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v84</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v84</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v85</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v85</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -896,7 +896,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tTr" style="grid-column:1/-1;flex-direction:row;gap:12px;min-height:0;padding:14px 12px"><span class="ic">📲</span><span class="tx">Dosya Transfer &nbsp;<small style="opacity:.75;font-weight:500">cihazdan cihaza, sunucusuz</small></span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v84 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v85 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="mk">
   <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas><canvas id="mkLive"></canvas>
   <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
@@ -970,7 +970,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v84',
+      sürüm: 'v85',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3303,6 +3303,7 @@ function updateLabels3D() {
   function fail(msg) { T.st = 'err'; T.msg = msg; const R = T.R; T.alive = false; wake(false); try { if (R && R.sink && R.sink.abort) R.sink.abort(); } catch (_) {} try { if (T.dc) T.dc.close(); if (T.pc) T.pc.close(); } catch (_) {} dbDel(); render(); }
   const WARN = '<div style="margin-top:12px;background:#5a1f1f;border:2px solid #ff6b5a;border-radius:12px;padding:10px 12px;color:#fff;font-size:13.5px;line-height:1.6">⚠ <b>Aktarım bitene kadar:</b><br>• ekranı kapatmayın, <b>tuş kilidine almayın</b><br>• uygulamadan çıkmayın, başka uygulamaya / sekmeye geçmeyin<br>• telefonu mümkünse şarjda tutun<br><span style="opacity:.85">Bunlar yapılırsa aktarım durur. Bu uygulama hatası değildir; baştan başlatmanız gerekir.</span></div>';
   let hid = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { if (T.st === 'xfer') hid = true; } else if (hid) { hid = false; if (T.st === 'xfer') { T.msg = '⚠ Uygulamadan çıkıldı / ekran kapandı. Aktarım durmuş olabilir; ilerlemiyorsa baştan başlatın.'; prog(true); } } });
+  const dbErr = e => { const m = String(e && e.message || ''); if (m === 'db') return 'Bağlantı hizmeti ayarlı değil (sayac.json bulunamadı).'; if (/^(put|get)(401|403)$/.test(m)) return 'Firebase kuralları henüz güncellenmemiş (izin reddedildi). “firebase-kurallari-aktarim.txt” dosyasındaki adımları yapıp Yayınla’ya basın.'; if (/^(put|get)\d+/.test(m)) return 'Bağlantı hizmeti hata verdi (' + m + '). Biraz sonra tekrar deneyin.'; return 'Bağlantı hizmetine ulaşılamadı. İnternetinizi kontrol edin.'; };
   const netMsg = 'Bu ağda doğrudan bağlantı kurulamadı (mobil veri, şirket veya misafir ağı olabilir). İki cihazı da aynı Wi-Fi’ye alın ya da birinde mobil veriyi kapatıp tekrar deneyin.';
   function watch(pc) {
     pc.onconnectionstatechange = () => {
@@ -3397,7 +3398,7 @@ function updateLabels3D() {
         if (Date.now() - t0 > 15 * 60000) { fail('Süre doldu: karşı taraf bağlanmadı. Yeniden deneyin.'); return; }
         await sleep(1500);
       }
-    } catch (e) { fail(e && e.message === 'db' ? 'Bağlantı hizmeti ayarlı değil (sayac.json). Önce Firebase kurallarını güncelleyin.' : 'Bağlantı hizmetine ulaşılamadı. İnternetinizi kontrol edin.'); }
+    } catch (e) { fail(dbErr(e)); }
   }
   async function sctl(m) {
     if (m.t === 'go') { T.st = 'xfer'; T.msg = ''; T.t0 = performance.now(); lastT = 0; render(); pump(); }
@@ -3429,7 +3430,7 @@ function updateLabels3D() {
     reset(); T.mq = Promise.resolve(); T.mode = 'r'; T.code = code; T.st = 'conn'; T.msg = 'Aranıyor'; render(); T.saved = [];
     try {
       await dbBase(); let o = null;
-      try { o = await dbGet('o'); } catch (_) { throw new Error('net'); }
+      o = await dbGet('o');
       if (!o) { fail('Bu kod bulunamadı ya da süresi doldu. Göndereni kontrol edin.'); return; }
       const pc = new RTCPeerConnection({ iceServers: ICE }); T.pc = pc; watch(pc);
       pc.ondatachannel = ev => {
@@ -3441,7 +3442,7 @@ function updateLabels3D() {
       T.msg = 'Bağlanıyor'; render();
       await dbPut('a', JSON.stringify(pc.localDescription));
       setTimeout(() => { if (T.st === 'conn' && T.pc === pc) fail(netMsg); }, 40000);
-    } catch (e) { fail(e && e.message === 'db' ? 'Bağlantı hizmeti ayarlı değil (sayac.json).' : 'Bağlantı hizmetine ulaşılamadı. İnternetinizi kontrol edin.'); }
+    } catch (e) { fail(dbErr(e)); }
   }
   async function rmsg(ev) {
     const R = T.R;
@@ -4257,7 +4258,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v84';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v85';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
