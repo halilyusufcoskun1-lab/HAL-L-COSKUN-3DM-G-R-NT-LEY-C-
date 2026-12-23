@@ -227,8 +227,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v72</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v72</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v75</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v75</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -874,7 +874,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v72 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v75 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -924,7 +924,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v72',
+      sürüm: 'v75',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3682,7 +3682,7 @@ const TSB = {
 function tsMain() {
   const D = (t, body, open) => '<details class="tsd"' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="tb">' + body + '</div></details>';
   openSheet('<h2>📘 Total Station Rehberi <span class="x">✕</span></h2>' +
-    '<div class="msg">Önce <b>cihaz markanızı</b> seçin; kurulum, bağlantı, röleve, kalibrasyon ve dosya aktarma anlatımı orada. Menü adları cihaz modeline ve yazılım sürümüne göre değişir; ayrıntı için cihazın kılavuzu esastır.</div>' +
+    '<div class="msg">Önce <b>cihaz markanızı</b> seçin; kurulum, bağlantı, röleve, kalibrasyon ve dosya aktarma anlatımı orada. Menü adları cihaz modeline ve yazılım sürümüne göre değişir; ayrıntı için cihazın kılavuzu esastır. Bu rehber bilgilendirme amaçlıdır, resmî kılavuz yerine geçmez; marka ve model adları sahiplerine aittir.</div>' +
     '<div class="tsbr">' + Object.keys(TSB).map(k => '<button class="go alt" data-b="' + k + '">' + TSB[k].name + '</button>').join('') + '</div>' +
     '<label style="margin-top:14px">Genel rehber (her marka için)</label>' +
     D('1. Başlamadan önce (kontrol listesi)', '<ul><li>Pil dolu mu, hafıza/kart yeterli mi?</li><li><b>Prizma sabiti</b> doğru mu? Kullandığınız prizmaya göre girilmeli.</li><li><b>Sıcaklık ve basınç</b> (hava düzeltmesi) girildi mi?</li><li><b>Koordinat sistemi:</b> cihazdaki iş ile projeniz aynı olmalı (ITRF96 mı ED50 mi, hangi dilim/orta meridyen). Emin değilseniz ana ekrandaki <b>Koordinat Dönüşümü</b>nü kullanın.</li><li>Kontrol (poligon) noktalarının koordinatları elinizde mi?</li><li>Alet ve prizma yüksekliğini nasıl ölçeceğinizi belirleyin (metre, aynı yöntem).</li></ul>', true) +
@@ -3706,7 +3706,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v72';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v75';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -4352,13 +4352,25 @@ $('mc3d').classList.toggle('on', map3d); $('mcFollow').classList.add('on');
 document.querySelectorAll('#mapCtl .mc').forEach(b => b.classList.toggle('on', b.dataset.k === mapKey));
 
 /* ---- Ayarlar ---- */
+function hcAbout() {
+  const D = (t, body, open) => '<details class="tsd"' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="tb" style="font-size:13.5px;line-height:1.5">' + body + '</div></details>';
+  openSheet('<h2>ℹ️ Hakkında · Lisanslar · Yasal <span class="x">✕</span></h2>' +
+    '<div class="msg"><b>HC 3DM CAD Görüntüleyici</b><br>Sürüm: <b>' + OFF_VER + '</b><br>© 2026 HC 3DM. Tüm hakları saklıdır.</div>' +
+    D('Marka bildirimi', '<b>Rhino®</b> ve <b>Rhinoceros®</b>, Robert McNeel &amp; Associates şirketinin tescilli markalarıdır. Bu uygulama McNeel ile bağlantılı değildir; McNeel tarafından geliştirilmemiş, onaylanmamış ya da desteklenmemiştir. “Rhino” adı yalnızca uygulamanın açabildiği dosya türünü (.3dm) belirtmek için anılır.<br><br>AutoCAD ve DXF (Autodesk), Google Haritalar (Google), Apple Haritalar (Apple), WhatsApp (Meta), Windows ve Edge (Microsoft), Chrome (Google) ve Total Station rehberinde geçen cihaz markaları ile model adları ilgili sahiplerinin markalarıdır; yalnızca bilgilendirme amacıyla anılır, bağlantı ya da onay ima etmez.') +
+    D('Kullanılan açık kaynak yazılımlar', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
+    D('Harita ve veri kaynakları', '• Harita verisi: © OpenStreetMap katkıda bulunanları (ODbL)<br>• Vektör harita: OpenFreeMap, OpenMapTiles ve OpenStreetMap verisi<br>• Uydu görüntüsü: Esri World Imagery (© Esri ve veri sağlayıcıları)<br>• Arazi: © OpenTopoMap (CC-BY-SA), veri © OpenStreetMap<br>• Yol tarifi: OSRM ve OpenStreetMap Almanya (FOSSGIS) servisleri<br><br>Bu servisler üçüncü kişilere aittir ve kendi kullanım şartlarına tabidir; sürekliliği ya da doğruluğu garanti edilmez, istedikleri zaman değişebilir ya da kapanabilir.') +
+    D('Sorumluluk reddi', 'Uygulama “olduğu gibi” sunulur; hiçbir açık ya da örtülü garanti verilmez. Aplikasyon, koordinat dönüşümü, ölçü, alan, yol tarifi ve konum sonuçları yardımcı bilgidir. Kesin ölçü ve inşaat işlerinde sonuçlar mutlaka resmî yöntemlerle ve kalibre cihazlarla <b>kullanıcı tarafından doğrulanmalıdır</b>. Uygulamanın kullanımından ya da kullanılamamasından doğabilecek zararlardan, yasaların izin verdiği ölçüde, geliştirici sorumlu tutulamaz. Dosyalarınızın yedeğini almak sizin sorumluluğunuzdadır.') +
+    D('Gizlilik', '• Açtığınız .3dm / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
+}
 $('tSet').onclick = () => {
   openSheet('<h2>⚙️ Ayarlar <span class="x">✕</span></h2>' +
     '<label>Navigasyon koordinat sistemi</label><select id="sProj"><option value="utm">UTM 6° (otomatik dilim, k=0.9996)</option><option value="tm3">TM 3° ITRF96 (otomatik dilim, k=1.0)</option></select>' +
     '<label>Orta meridyen (harita ve navigasyon için)</label><select id="sCm"><option value="auto">Otomatik (telefonun konumuna göre)</option>' + [27, 30, 33, 36, 39, 42, 45, 48, 51].map(v => '<option value="' + v + '">' + v + '° D</option>').join('') + '</select>' +
     '<label>Açılışta görünüm modu</label><select id="sView"><option value="edged">Gölgeli + Kenar</option><option value="shaded">Gölgeli</option><option value="wire">Tel Kafes</option><option value="ghost">Hayalet</option><option value="xray">X-Ray</option></select>' +
     '<label>Hata ayıklama kutusu</label><select id="sDbg"><option value="0">Kapalı</option><option value="1">Açık</option></select>' +
+    '<button class="go alt" id="sAbout" style="margin-top:12px">ℹ️ Hakkında · Lisanslar · Yasal</button>' +
     '<div class="note">HC 3DM CAD Görüntüleyici · Sürüm 1.0.0<br>Dosyalar telefonunuzda açılır, sunucuya gönderilmez.</div>');
+  $('sAbout').onclick = hcAbout;
   $('sProj').value = store.get('proj', 'utm'); $('sCm').value = store.get('cm', 'auto'); $('sView').value = store.get('view', 'edged'); $('sDbg').value = store.get('dbg', '0');
   $('sProj').onchange = e => { store.set('proj', e.target.value); myGps = null; };
   $('sCm').onchange = e => { store.set('cm', e.target.value); myGps = null; };
