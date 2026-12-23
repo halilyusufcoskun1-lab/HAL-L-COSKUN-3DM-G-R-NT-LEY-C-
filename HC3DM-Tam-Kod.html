@@ -219,6 +219,24 @@
     background:#5b1f27;border:1px solid #c0525e;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
   input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
   .filebtn{position:relative;overflow:hidden}
+
+  /* ---------- İşaretle (çiz / yaz / bölge seç / gönder) ---------- */
+  #mk{position:fixed;inset:0;z-index:70;display:none;background:#1b0a30;touch-action:none;user-select:none;-webkit-user-select:none}
+  #mk canvas{position:absolute;left:0;top:0}
+  #mkDraw{touch-action:none;cursor:crosshair}
+  #mkTop,#mkBot{position:absolute;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;
+    padding:6px calc(var(--sar) + 6px) 6px calc(var(--sal) + 6px);background:rgba(42,15,69,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .15s}
+  #mkTop{top:0;padding-top:calc(var(--sat) + 6px);border-bottom:1px solid rgba(244,238,255,.3)}
+  #mkBot{bottom:0;padding-bottom:calc(var(--sab) + 6px);border-top:1px solid rgba(244,238,255,.3)}
+  #mk.drawing #mkTop,#mk.drawing #mkBot{opacity:.12;pointer-events:none}
+  #mk .mb{background:#4a2a78;color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 9px;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  #mk .mb.on{background:#ffd400;color:#2a0f45;border-color:#fff}
+  #mk .mb.go{background:#1e9d4a;border-color:#7be0a0}
+  #mk .mb.x{background:#8a1f3a}
+  #mk .sw{width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);cursor:pointer;padding:0}
+  #mk .sw.on{border-color:#fff;box-shadow:0 0 0 2px #ffd400}
+  #mkMsg{flex-basis:100%;text-align:center;font:600 12.5px system-ui,sans-serif;color:#e9ddff;min-height:16px}
+  #mkTxt{position:absolute;z-index:4;display:none;background:rgba(255,255,255,.92);color:#111;border:2px solid #6b36ab;border-radius:6px;padding:2px 6px;font-family:system-ui,sans-serif;font-weight:700;min-width:120px;outline:none}
 </style>
 </head>
 <body>
@@ -227,8 +245,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v79</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v79</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v81</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v81</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -248,6 +266,7 @@
   <button class="btn" id="btnIso" style="display:none" title="Seçili nesneyi tek başına göster (karmaşadan ayır)">🔍 İzole</button>
   <button class="btn" id="btnIsoAdd" style="display:none" title="Seçili nesneyi izole görünüme ekle">＋ Ekle</button>
   <button class="btn" id="btnMeasure" title="İki nokta arası mesafeyi ölçer (Esc ile çık)">Ölç</button>
+  <button class="btn" id="btnMark" title="Ekrana yazı, ok, çizim ekle; bölge seçip WhatsApp ile gönder">✏️ İşaretle</button>
   <button class="btn" id="btnMenu" title="Diğer işlemler">☰</button>
 </div>
 
@@ -874,7 +893,22 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v79 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v81 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div id="mk">
+  <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas>
+  <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+  <div id="mkTop">
+    <button class="mb on" data-t="pen">✏️ Kalem</button><button class="mb" data-t="arrow">➚ Ok</button><button class="mb" data-t="line">／ Çizgi</button>
+    <button class="mb" data-t="rect">▭ Kutu</button><button class="mb" data-t="ell">◯ Daire</button><button class="mb" data-t="text">T Yazı</button>
+    <button class="mb" data-t="crop" title="Gönderilecek bölgeyi sürükleyerek seçin">⛶ Bölge</button>
+    <button class="mb" id="mkUndo">↶ Geri al</button><button class="mb" id="mkClear">🗑 Temizle</button><button class="mb x" id="mkClose">✕ Kapat</button>
+  </div>
+  <div id="mkBot">
+    <span id="mkCols"></span><button class="mb" data-th="0">İnce</button><button class="mb on" data-th="1">Orta</button><button class="mb" data-th="2">Kalın</button>
+    <button class="mb go" id="mkSend">📤 Gönder (WhatsApp)</button><button class="mb" id="mkSave">💾 Kaydet</button><button class="mb" id="mkCopy" style="display:none">📋 Kopyala</button>
+    <div id="mkMsg"></div>
+  </div>
+</div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -924,7 +958,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v79',
+      sürüm: 'v81',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -2961,6 +2995,191 @@ function updateLabels3D() {
   drawOverlay();
 })();
 
+
+/* ---------- İşaretle: ekran görüntüsü üzerine çiz / yaz, bölge seç, WhatsApp ile gönder ----------
+   Proje dosyasına, koordinatlara ve katmanlara hiçbir şey yazılmaz; yalnızca o anki ekran görüntüsünün üstüne çizilir. */
+(() => {
+  const COLS = ['#e5322d', '#ffd400', '#22b14c', '#1e6fff', '#111111', '#ffffff'], TH = [3, 6, 10], FS = [18, 26, 38];
+  const S = { on: false, ops: [], tool: 'pen', col: COLS[0], th: 1, k: 1, W: 0, H: 0, cur: null, crop: null, prev: 'pen', txt: null, closeAsk: false };
+  const root = $('mk'), cb = $('mkBase'), cd = $('mkDraw'), inp = $('mkTxt'), msgEl = $('mkMsg');
+  const msg = t => { msgEl.textContent = t || ''; };
+  $('mkCols').innerHTML = COLS.map((c, i) => '<button class="sw' + (i === 0 ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" title="Renk"></button>').join(' ');
+  const lum = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  function drawOp(g, o, k) {
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = o.c; g.fillStyle = o.c; g.lineWidth = o.w * k;
+    if (o.t === 'pen') {
+      const P = o.pts; if (!P.length) return;
+      if (P.length < 3) { g.beginPath(); g.arc(P[0][0] * k, P[0][1] * k, o.w * k / 2, 0, 6.2832); g.fill(); if (P.length === 2) { g.beginPath(); g.moveTo(P[0][0] * k, P[0][1] * k); g.lineTo(P[1][0] * k, P[1][1] * k); g.stroke(); } return; }
+      g.beginPath(); g.moveTo(P[0][0] * k, P[0][1] * k);
+      for (let i = 1; i < P.length - 1; i++) { const mx = (P[i][0] + P[i + 1][0]) / 2, my = (P[i][1] + P[i + 1][1]) / 2; g.quadraticCurveTo(P[i][0] * k, P[i][1] * k, mx * k, my * k); }
+      g.lineTo(P[P.length - 1][0] * k, P[P.length - 1][1] * k); g.stroke();
+    } else if (o.t === 'line' || o.t === 'arrow') {
+      const [x0, y0] = o.a, [x1, y1] = o.b; g.beginPath(); g.moveTo(x0 * k, y0 * k); g.lineTo(x1 * k, y1 * k); g.stroke();
+      if (o.t === 'arrow') {
+        const an = Math.atan2(y1 - y0, x1 - x0), L = (12 + o.w * 2.6) * k, sp = 0.45;
+        g.beginPath(); g.moveTo(x1 * k, y1 * k); g.lineTo(x1 * k - L * Math.cos(an - sp), y1 * k - L * Math.sin(an - sp));
+        g.lineTo(x1 * k - L * Math.cos(an + sp), y1 * k - L * Math.sin(an + sp)); g.closePath(); g.fill(); g.stroke();
+      }
+    } else if (o.t === 'rect') {
+      g.strokeRect(Math.min(o.a[0], o.b[0]) * k, Math.min(o.a[1], o.b[1]) * k, Math.abs(o.b[0] - o.a[0]) * k, Math.abs(o.b[1] - o.a[1]) * k);
+    } else if (o.t === 'ell') {
+      const cx = (o.a[0] + o.b[0]) / 2, cy = (o.a[1] + o.b[1]) / 2, rx = Math.abs(o.b[0] - o.a[0]) / 2, ry = Math.abs(o.b[1] - o.a[1]) / 2;
+      g.beginPath(); g.ellipse(cx * k, cy * k, Math.max(rx * k, 0.5), Math.max(ry * k, 0.5), 0, 0, 6.2832); g.stroke();
+    } else if (o.t === 'text') {
+      g.font = '700 ' + o.f * k + 'px system-ui, -apple-system, "Segoe UI", Arial, sans-serif'; g.textBaseline = 'top';
+      g.lineWidth = Math.max(2, o.f * 0.2) * k; g.strokeStyle = lum(o.c) > 0.55 ? '#000' : '#fff';
+      o.s.split('\n').forEach((ln, i) => { g.strokeText(ln, o.p[0] * k, (o.p[1] + i * o.f * 1.2) * k); g.fillText(ln, o.p[0] * k, (o.p[1] + i * o.f * 1.2) * k); });
+    }
+  }
+  function redraw() {
+    const g = cd.getContext('2d'), k = S.k; g.clearRect(0, 0, S.W, S.H);
+    S.ops.forEach(o => drawOp(g, o, k)); if (S.cur) drawOp(g, S.cur, k);
+    if (S.crop) {                                 // seçili bölge dışını karart
+      const c = S.crop, x = c.x0 * k, y = c.y0 * k, w = (c.x1 - c.x0) * k, h2 = (c.y1 - c.y0) * k;
+      g.save(); g.fillStyle = 'rgba(10,0,25,.55)'; g.beginPath(); g.rect(0, 0, S.W, S.H); g.rect(x, y, w, h2); g.fill('evenodd');
+      g.setLineDash([10 * k, 6 * k]); g.lineWidth = 2 * k; g.strokeStyle = '#ffd400'; g.strokeRect(x, y, w, h2); g.restore();
+    }
+  }
+  function setTool(t) {
+    commitTxt();
+    if (t === 'crop' && S.tool === 'crop') { S.crop = null; setTool(S.prev); msg('Bölge kaldırıldı: tüm ekran gönderilir.'); redraw(); return; }
+    if (t !== 'crop') S.prev = t; S.tool = t;
+    root.querySelectorAll('#mkTop [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    msg(t === 'crop' ? 'Gönderilecek bölgeyi parmakla sürükleyip seçin. (Tekrar basarsanız bölge kalkar)' : t === 'text' ? 'Yazı için ekranda bir yere dokunun.' : '');
+    cd.style.cursor = t === 'text' ? 'text' : 'crosshair';
+  }
+  const pos = e => { const r = cd.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cd.addEventListener('pointerdown', e => {
+    if (!S.on || !e.isPrimary) return;
+    if (S.txt) commitTxt();
+    const p = pos(e); S.closeAsk = false;
+    if (S.tool === 'text') { S.pendingText = p; e.preventDefault(); return; }
+    try { cd.setPointerCapture(e.pointerId); } catch (_) {}
+    root.classList.add('drawing');
+    const w = TH[S.th];
+    if (S.tool === 'pen') S.cur = { t: 'pen', pts: [p], c: S.col, w };
+    else if (S.tool === 'crop') S.cur = { t: 'crop', a: p, b: p };
+    else S.cur = { t: S.tool, a: p, b: p, c: S.col, w };
+    S.drag = true; e.preventDefault();
+  });
+  cd.addEventListener('pointermove', e => {
+    if (!S.drag || !S.cur) return; const p = pos(e);
+    if (S.cur.t === 'pen') { const L = S.cur.pts[S.cur.pts.length - 1]; if (Math.hypot(p[0] - L[0], p[1] - L[1]) >= 1.5) S.cur.pts.push(p); }
+    else S.cur.b = p;
+    if (S.cur.t === 'crop') { const a = S.cur.a, b = S.cur.b; S.crop = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) }; const c0 = S.cur; S.cur = null; redraw(); S.cur = c0; return; }
+    redraw();
+  });
+  const endDrag = e => {
+    if (S.pendingText && S.tool === 'text' && e.type === 'pointerup') { const p = S.pendingText; S.pendingText = null; openTxt(p); return; }
+    S.pendingText = null;
+    if (!S.drag) return; S.drag = false; root.classList.remove('drawing');
+    const c = S.cur; S.cur = null; if (!c) return;
+    if (c.t === 'crop') {
+      if (S.crop && (S.crop.x1 - S.crop.x0 < 24 || S.crop.y1 - S.crop.y0 < 24)) { S.crop = null; msg('Bölge çok küçük, tüm ekran gönderilir.'); }
+      else if (S.crop) msg('Bölge seçildi ✔  Şimdi isterseniz çizin ya da 📤 Gönder.');
+      setTool(S.prev); if (S.crop) msg('Bölge seçildi ✔  Şimdi isterseniz çizin ya da 📤 Gönder.'); redraw(); return;
+    }
+    if (c.t !== 'pen' && Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]) < 4) { redraw(); return; }
+    S.ops.push(c); redraw();
+  };
+  cd.addEventListener('pointerup', endDrag); cd.addEventListener('pointercancel', endDrag);
+  function openTxt(p) {
+    const f = FS[S.th]; S.txt = { p, f, c: S.col };
+    inp.style.cssText = 'display:block;left:' + Math.min(p[0], innerWidth - 150) + 'px;top:' + (p[1] - 2) + 'px;font-size:' + f + 'px;color:' + S.col + ';text-shadow:0 0 3px ' + (lum(S.col) > .55 ? '#000' : '#fff') + ';min-width:140px';
+    inp.value = ''; S.txtT = Date.now(); inp.focus();
+  }
+  function commitTxt() {
+    if (!S.txt) return; const t = inp.value.trim(), d = S.txt; S.txt = null; inp.style.display = 'none'; inp.value = '';
+    if (t) { S.ops.push({ t: 'text', s: t, p: d.p, c: d.c, f: d.f }); redraw(); }
+  }
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commitTxt(); } else if (e.key === 'Escape') { e.stopPropagation(); S.txt = null; inp.style.display = 'none'; inp.value = ''; } });
+  inp.addEventListener('blur', () => { if (S.txt && Date.now() - (S.txtT || 0) < 350) { setTimeout(() => inp.focus(), 0); return; } setTimeout(commitTxt, 0); });
+  root.querySelectorAll('#mkTop [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
+  root.querySelectorAll('#mkBot [data-th]').forEach(b => b.onclick = () => { S.th = +b.dataset.th; root.querySelectorAll('#mkBot [data-th]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('mkCols').querySelectorAll('.sw').forEach(b => b.onclick = () => { S.col = b.dataset.c; $('mkCols').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); });
+  function undo() { commitTxt(); S.ops.pop(); redraw(); }
+  $('mkUndo').onclick = undo;
+  $('mkClear').onclick = () => { commitTxt(); if (!S.ops.length) { msg('Silinecek çizim yok.'); return; } if (!S.clrAsk) { S.clrAsk = true; msg('Tüm çizimler silinecek. Onaylamak için tekrar 🗑 basın.'); setTimeout(() => { S.clrAsk = false; }, 3000); return; } S.clrAsk = false; S.ops = []; msg('Çizimler silindi.'); redraw(); };
+  function close(force) {
+    commitTxt();
+    if (!force && S.ops.length && !S.closeAsk) { S.closeAsk = true; msg('Çizimler silinecek. Kapatmak için tekrar ✕ basın.'); setTimeout(() => { S.closeAsk = false; }, 3000); return; }
+    S.on = false; root.style.display = 'none'; S.ops = []; S.crop = null; S.cur = null; S.closeAsk = false;
+    cb.width = cb.height = cd.width = cd.height = 1;
+  }
+  $('mkClose').onclick = () => close(false);
+  addEventListener('keydown', e => {
+    if (!S.on) return;
+    if (e.key === 'Escape') { close(false); e.stopPropagation(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { undo(); e.preventDefault(); }
+  }, true);
+  function open() {
+    if (S.on) return;
+    if (!curRes && !(typeof modelRoot !== 'undefined' && modelRoot && modelRoot.children && modelRoot.children.length)) { /* model yoksa da boş ekrana çizilebilir */ }
+    try { if (typeof measureOn !== 'undefined' && measureOn) setMeasure(false); } catch (_) {}
+    try { refreshVP && refreshVP(); } catch (_) {}
+    renderer.render(scene, camera);
+    const src = renderer.domElement, W = src.width, H = src.height;
+    S.W = W; S.H = H; S.k = W / innerWidth;
+    cb.width = cd.width = W; cb.height = cd.height = H;
+    cb.style.width = cd.style.width = innerWidth + 'px'; cb.style.height = cd.style.height = innerHeight + 'px';
+    const g = cb.getContext('2d'); g.drawImage(src, 0, 0);
+    try { g.drawImage($('ov'), 0, 0, W, H); } catch (_) {}
+    S.ovc = document.createElement('canvas'); S.ovc.width = W; S.ovc.height = H;
+    try { S.ovc.getContext('2d').drawImage($('ov'), 0, 0, W, H); } catch (_) {}
+    S.ops = []; S.crop = null; S.cur = null; S.on = true; S.closeAsk = false; S.clrAsk = false;
+    root.style.display = 'block'; root.classList.remove('drawing');
+    $('mkCopy').style.display = (navigator.clipboard && window.ClipboardItem) ? '' : 'none';
+    setTool('pen'); msg('Ekran sabitlendi. Önce 3D görünümü istediğiniz gibi ayarlamak için ✕ ile çıkabilirsiniz.');
+    redraw();
+  }
+  $('btnMark').onclick = open;
+  function exportCanvas() {
+    commitTxt();
+    const k = S.k, c = S.crop, x0 = c ? Math.max(0, c.x0) : 0, y0 = c ? Math.max(0, c.y0) : 0, x1 = c ? Math.min(innerWidth, c.x1) : innerWidth, y1 = c ? Math.min(innerHeight, c.y1) : innerHeight;
+    let hi = null;                                 // seçilen alan yüksek çözünürlükte (≈3000 px) yeniden çizilir
+    try { hi = aplShot({ x0, y0, x1, y1 }, null); } catch (_) { hi = null; }
+    if (hi && hi.width > 50) {
+      const kk = hi.width / (x1 - x0), o = document.createElement('canvas'); o.width = hi.width; o.height = hi.height; const g = o.getContext('2d');
+      g.drawImage(hi, 0, 0);
+      if (S.ovc) { try { g.drawImage(S.ovc, Math.round(x0 * k), Math.round(y0 * k), Math.round((x1 - x0) * k), Math.round((y1 - y0) * k), 0, 0, o.width, o.height); } catch (_) {} }
+      g.save(); g.scale(1, 1); S.ops.forEach(op => drawOp(g, { ...op, a: op.a && [op.a[0] - x0, op.a[1] - y0], b: op.b && [op.b[0] - x0, op.b[1] - y0], p: op.p && [op.p[0] - x0, op.p[1] - y0], pts: op.pts && op.pts.map(q => [q[0] - x0, q[1] - y0]) }, kk)); g.restore();
+      return o;
+    }
+    const w = Math.max(1, Math.round((x1 - x0) * k)), h2 = Math.max(1, Math.round((y1 - y0) * k));
+    const o = document.createElement('canvas'); o.width = w; o.height = h2; const g = o.getContext('2d');
+    g.drawImage(cb, Math.round(x0 * k), Math.round(y0 * k), w, h2, 0, 0, w, h2);
+    g.save(); g.translate(-x0 * k, -y0 * k); S.ops.forEach(op => drawOp(g, op, k)); g.restore();
+    return o;
+  }
+  async function toBlob() {
+    const o = exportCanvas(); let type = 'image/png', ext = 'png';
+    let b = await new Promise(r => o.toBlob(r, type));
+    if (b && b.size > 7e6) { type = 'image/jpeg'; ext = 'jpg'; b = await new Promise(r => o.toBlob(r, type, 0.92)); }
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    return { b, type, name: 'HC3DM-detay-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.' + ext, w: o.width, h: o.height };
+  }
+  function download(r) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(r.b); a.download = r.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  $('mkSave').onclick = async () => { const r = await toBlob(); if (!r.b) { msg('Resim oluşturulamadı.'); return; } download(r); msg('Resim kaydedildi (' + r.name + '). Galeri / İndirilenler klasöründe.'); };
+  $('mkCopy').onclick = async () => {
+    try { const r = await toBlob(); await navigator.clipboard.write([new ClipboardItem({ [r.type]: r.b })]); msg('Kopyalandı ✔  WhatsApp Web’de sohbete yapıştırın (Ctrl+V).'); }
+    catch (_) { msg('Kopyalanamadı; 💾 Kaydet ile resmi indirip gönderin.'); }
+  };
+  $('mkSend').onclick = async () => {
+    const r = await toBlob(); if (!r.b) { msg('Resim oluşturulamadı.'); return; }
+    const file = new File([r.b], r.name, { type: r.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'HC 3DM detay' }); msg('Paylaş menüsü açıldı: WhatsApp’ı seçin. Kalite bozulmasın diye varsa “Belge olarak gönder” deyin.'); return; }
+      catch (e) { if (e && e.name === 'AbortError') { msg('Gönderme iptal edildi.'); return; } }
+    }
+    download(r);
+    msg('Bu cihazda doğrudan paylaşım yok: resim indirildi (' + r.name + '). WhatsApp’ta 📎 ile ekleyin; bilgisayarda 📋 Kopyala + Ctrl+V da olur.');
+  };
+  window.__mk = { S, open, close };
+})();
+
 /* Dışarıdan (Flutter / test) çağrılabilir */
 window.__hc = {
   loadFile,
@@ -3708,7 +3927,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v79';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v81';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
