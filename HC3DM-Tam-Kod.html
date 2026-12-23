@@ -225,6 +225,19 @@
   #mk canvas{position:absolute;left:0;top:0}
   #mkDraw{touch-action:none;cursor:crosshair}
   #mkLive{pointer-events:none}
+  #sec{position:fixed;z-index:12;display:none;top:calc(var(--sat) + 60px);right:8px;width:min(350px,calc(100vw - 16px));background:rgba(42,15,69,.96);border:1.5px solid #ff9d00;border-radius:14px;padding:8px 10px;color:#fff;font-family:inherit;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+  #sec .sh{display:flex;align-items:center;gap:8px;font-size:13px}#sec .sh b{color:#ffb84d}#sec .sh span{flex:1;font-size:12px;opacity:.85;text-align:right}
+  #sec button,#sec select,#sec input[type=text]{font:600 12.5px inherit;font-family:inherit;color:#fff;background:#4a2a78;border:1.5px solid rgba(255,255,255,.25);border-radius:9px;padding:6px 8px}
+  #sec button.on{background:#ff9d00;color:#2a0f45;border-color:#fff}
+  #sec .sr{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
+  #sec input[type=range]{width:100%;margin-top:8px;accent-color:#ff9d00}
+  #sec input[type=text]{width:96px;text-align:center;background:#1d0a33}
+  #secUD{position:fixed;z-index:13;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:10px}
+  #secUD button{width:54px;height:54px;border-radius:14px;font:700 24px inherit;font-family:inherit;color:#fff;background:rgba(42,15,69,.93);border:2px solid #ff9d00;touch-action:none;user-select:none;-webkit-user-select:none}
+  #secUD button:active{background:#ff9d00;color:#2a0f45}
+  @media (min-width:701px) and (pointer:fine){#secUD{display:none!important}}
+  #sec .nt{font-size:11.5px;color:#cdb4ee;margin-top:6px;line-height:1.45}
+  @media (max-width:700px){#sec{top:auto;bottom:calc(var(--sab,0px) + 76px);left:8px;right:8px;width:auto}#sec .nt{display:none}#sec .sr{margin-top:5px}#sec input[type=range]{margin-top:6px}}
   #mkStamps{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;flex-basis:100%;padding-top:2px;border-top:1px solid rgba(255,255,255,.15)}
   #mkTop,#mkBot{position:absolute;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;
     padding:6px calc(var(--sar) + 6px) 6px calc(var(--sal) + 6px);background:rgba(42,15,69,.92)}
@@ -247,8 +260,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v88</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v88</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v91</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v91</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -268,6 +281,7 @@
   <button class="btn" id="btnIso" style="display:none" title="Seçili nesneyi tek başına göster (karmaşadan ayır)">🔍 İzole</button>
   <button class="btn" id="btnIsoAdd" style="display:none" title="Seçili nesneyi izole görünüme ekle">＋ Ekle</button>
   <button class="btn" id="btnMeasure" title="İki nokta arası mesafe, kot farkı, eğim ve azimut (Esc ile çık)">Ölç</button>
+  <button class="btn" id="btnSec" title="Modeli bir düzlemle keser; içini görmenizi sağlar">✂ Kesit</button>
   <button class="btn" id="btnArea" title="Köşelere dokunarak alan ve çevre ölçer (Esc ile çık)">Alan</button>
   <button class="btn" id="btnMark" title="Ekrana yazı, ok, çizim ekle; bölge seçip WhatsApp ile gönder">✏️ İşaretle</button>
   <button class="btn" id="btnMenu" title="Diğer işlemler">☰</button>
@@ -896,7 +910,17 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v88 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v91 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div id="sec"><div class="sh"><b>✂ KESİT</b><span id="secVal"></span><button id="secMin" title="Küçült / büyüt">▾</button><button id="secX" title="Kesiti kapat">✕</button></div>
+  <div id="secBody">
+    <div class="sr" id="secAx"><button data-a="x">Doğu–Batı (X)</button><button data-a="y">Kuzey–Güney (Y)</button><button data-a="z">Kot / Yükseklik (Z)</button><button data-a="v">Ekrana paralel</button><button data-a="p" style="flex:1 0 100%">◣ 3 Nokta ile kesit yüzeyi</button></div>
+    <input type="range" id="secR" min="0" max="1000" value="500">
+    <div class="sr"><button id="secM">◀</button><input type="text" id="secN" inputmode="decimal" title="Kesit konumu (yazarak da girebilirsiniz)"><button id="secP">▶</button>
+      <select id="secS"><option value="0.01">0,01 m</option><option value="0.05">0,05 m</option><option value="0.1" selected>0,1 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></div>
+    <div class="sr"><button id="secFlip">⇄ Tarafı çevir</button><button id="secPick">⌖ Noktadan al</button><span style="font-size:12px">Dilim:</span><input type="text" id="secT" value="0" inputmode="decimal" style="width:60px" title="Dilim kalınlığı (m). 0 = tek yönlü kesit"><span style="font-size:12px">m</span></div>
+    <div class="nt" id="secHint" style="display:none;color:#ffb84d"></div><div class="nt">“3 Nokta”: çeliğe yaklaşıp kesit yüzeyinin 3 köşesine sırayla dokunun; kesit o yüzeyden geçer. Konumu ▲▼ / kaydırıcı / [ ] tuşlarıyla öteleyin. Kesilen taraf gizlenir. “Dilim” kalınlığı girerseniz yalnız o kalınlıktaki şerit görünür. Proje dosyası değişmez.</div>
+  </div></div>
+<div id="secUD"><button id="secUp" aria-label="Kesiti ileri">▲</button><button id="secDn" aria-label="Kesiti geri">▼</button></div>
 <div id="mk">
   <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas><canvas id="mkLive"></canvas>
   <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
@@ -970,7 +994,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v88',
+      sürüm: 'v91',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -1858,8 +1882,15 @@ function updateVisibility() {
 $('selMode').addEventListener('change', e => { mode = e.target.value; applyMode(); });
 
 /* --------------------------------------------------------- 3) MODEL YÜKLEME */
+const sec = { p0: 0, pc: null, on: false, ax: 'z', n: [0, 0, 1], pos: 0, min: 0, max: 1, flip: false, th: 0 };
+function secVis(x, y, z) {                       // kesit açıkken: nokta görünen tarafta mı?
+  if (!sec.on) return true;
+  const s = sec.flip ? -1 : 1, d = s * (sec.n[0] * x + sec.n[1] * y + sec.n[2] * z), ps = s * sec.pos;
+  return d <= ps + 1e-9 && (sec.th <= 0 || d >= ps - sec.th - 1e-9);
+}
 let isoSet = null, isoBox = null, isoLines = null, isoOrig = new Map();
 function clearModel() {
+  try { if (window.__secOff) window.__secOff(); } catch (_) {}
   isoSet = null; isoBox = null; isoOrig = new Map(); if (isoLines) { scene.remove(isoLines); isoLines.geometry.dispose(); isoLines = null; } try { isoUi(); } catch (_) {}
   [modelRoot, lineRoot].forEach(r => { if (r) { scene.remove(r); r.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } });
   mPts = []; aPts = [];
@@ -2164,7 +2195,8 @@ function surfaceHit(sx, sy) {
   raycaster.setFromCamera(ndc, camera);
   const objs = modelRoot.children.filter(m => layerVis[m.userData.layer] !== false);
   const h = raycaster.intersectObjects(objs, false);
-  return h.length ? [h[0].point.x, h[0].point.y, h[0].point.z] : null;
+  for (let k = 0; k < h.length; k++) if (secVis(h[k].point.x, h[k].point.y, h[k].point.z)) return [h[k].point.x, h[k].point.y, h[k].point.z];
+  return null;
 }
 
 /*  İmleç (sx,sy) çevresinde en iyi yakalama noktasını bulur.
@@ -2191,6 +2223,7 @@ function findSnap(sx, sy, opts) {
       if (!kOn[KK[i]] || layerVis[LL[i]] === false) continue;
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
       if (isoSet && !isoPtVis(i, x, y, z)) continue;
+      if (sec.on && !secVis(x, y, z)) continue;
       if (!proj(x, y, z)) continue;
       if (Math.abs(PO[0] - sx) > R || Math.abs(PO[1] - sy) > R) continue;
       offer(kindToId[KK[i]], x, y, z, PO[0], PO[1]);
@@ -2206,6 +2239,7 @@ function findSnap(sx, sy, opts) {
         if (layerVis[SL[i]] === false) continue;
         if (isoSet && !isoSet.has(SN.curveObj[SN.segCurve[i]])) continue;
         const o = i * 6;
+        if (sec.on && !secVis(S[o], S[o + 1], S[o + 2]) && !secVis(S[o + 3], S[o + 4], S[o + 5])) continue;
         if (!proj(S[o], S[o + 1], S[o + 2])) continue;
         const ax = PO[0], ay = PO[1];
         if (!proj(S[o + 3], S[o + 4], S[o + 5])) continue;
@@ -2319,8 +2353,8 @@ let objMode = true;                 // true: nesne seç, false: nokta/OSNAP
 let selObj = null;                  // seçili nesne numarası
 let objPt = null;                   // dokunulan noktanın koordinatı (nesne modunda)
 let curRes = null, pickScene = null, pickRT = null, pickMeshes = [], selGroup = null, gpuPick = false;
-const PICK_VS = 'flat varying float vId;\nvoid main(){ vId = float(gl_VertexID); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-const PICK_FS = 'flat varying float vId;\nuniform float gid;\nvoid main(){ float v = floor(vId + 0.5); float r = mod(v, 256.0); float g = mod(floor(v / 256.0), 256.0); float b = floor(v / 65536.0); gl_FragColor = vec4(r, g, b, gid) / 255.0; }';
+const PICK_VS = '#include <clipping_planes_pars_vertex>\nflat varying float vId;\nvoid main(){ vId = float(gl_VertexID); vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <clipping_planes_vertex>\n}';
+const PICK_FS = '#include <clipping_planes_pars_fragment>\nflat varying float vId;\nuniform float gid;\nvoid main(){\n#include <clipping_planes_fragment>\n float v = floor(vId + 0.5); float r = mod(v, 256.0); float g = mod(floor(v / 256.0), 256.0); float b = floor(v / 65536.0); gl_FragColor = vec4(r, g, b, gid) / 255.0; }';
 function clearPick() {
   selObj = null; gpuPick = false;
   if (selGroup) { scene.remove(selGroup); selGroup.traverse(o => { if (o.geometry && o.userData.own) o.geometry.dispose(); if (o.material) o.material.dispose(); }); selGroup = null; }
@@ -2333,7 +2367,7 @@ function setupPick(res) {
   if (!gpuPick) return;
   if (!pickRT) pickRT = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
   modelRoot.children.forEach((m, i) => {
-    const mat = new THREE.ShaderMaterial({ vertexShader: PICK_VS, fragmentShader: PICK_FS, uniforms: { gid: { value: i + 1 } }, side: THREE.DoubleSide, precision: 'highp' });
+    const mat = new THREE.ShaderMaterial({ vertexShader: PICK_VS, fragmentShader: PICK_FS, uniforms: { gid: { value: i + 1 } }, side: THREE.DoubleSide, precision: 'highp', clipping: true });
     const pm = new THREE.Mesh(m.geometry, mat);
     pm.frustumCulled = false; pm.userData.layer = m.userData.layer;
     pickScene.add(pm); pickMeshes.push(pm);
@@ -2368,6 +2402,7 @@ function pickObjectAt(x, y) {
   refreshVP(); let best = -1, bd = 14 * 14;
   for (let i = 0, n = SN.segLayer.length; i < n; i++) {
     if (layerVis[SN.segLayer[i]] === false) continue;
+    if (sec.on && !secVis(sg[i * 6], sg[i * 6 + 1], sg[i * 6 + 2]) && !secVis(sg[i * 6 + 3], sg[i * 6 + 4], sg[i * 6 + 5])) continue;
     if (!proj(sg[i * 6], sg[i * 6 + 1], sg[i * 6 + 2])) continue; const ax = PO[0], ay = PO[1];
     if (!proj(sg[i * 6 + 3], sg[i * 6 + 4], sg[i * 6 + 5])) continue; const bx = PO[0], by = PO[1];
     const d = dist2Seg(x, y, ax, ay, bx, by);
@@ -2676,7 +2711,8 @@ const dom = renderer.domElement;
 let prevSel = null;
 let down = null, lastTap = { t: 0, x: 0, y: 0 }, hoverPending = false, lastMouse = null;
 let hoverCost = 0, hoverT = 0;      // büyük dosyada önizlemeyi kendiliğinden seyrekleştirir
-dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; hover = null; });
+const tsOf = e => (e.timeStamp > 0 && e.timeStamp <= performance.now() + 5) ? e.timeStamp : performance.now();   // olayın gerçek zamanı
+dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: tsOf(e) }; hover = null; });
 dom.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || e.buttons || (objMode && !measureOn)) return;
   lastMouse = { x: e.clientX, y: e.clientY };
@@ -2697,12 +2733,13 @@ dom.addEventListener('pointerleave', () => { hover = null; lastMouse = null; if 
 dom.addEventListener('pointerup', e => {
   if (!down || !modelRoot) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-  const held = performance.now() - down.t;
+  const held = tsOf(e) - down.t;
   down = null;
   if (moved > 8 || held > 650) return;                       // sürükleme = döndürme, tıklama değil
   const touch = e.pointerType !== 'mouse';
-  const now = performance.now();
+  const now = tsOf(e);
   const dbl = (now - lastTap.t < 380) && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
+  if (window.__secPickOn) { const q = findSnap(e.clientX, e.clientY, { touch, surf: true }); if (q && window.__secSetPoint) window.__secSetPoint(q.p); return; }
   if (objMode && !measureOn && curRes && curRes.objs) {
     if (dbl) {                                                   // çift dokunuş: ekranın neresi olursa olsun seçili nesneye yaklaş
       lastTap = { t: 0, x: 0, y: 0 };
@@ -2714,7 +2751,11 @@ dom.addEventListener('pointerup', e => {
     lastTap = { t: now, x: e.clientX, y: e.clientY };
     prevSel = selObj;
     const o = pickObjectAt(e.clientX, e.clientY);
-    if (o >= 0) { objPt = findSnap(e.clientX, e.clientY, { touch: true, surf: true }); picked = objPt; selectObj(o); }   // boş yere dokunmak seçimi bozmaz
+    if (o >= 0) {
+      const sv = isoSet; isoSet = new Set([o]);                                   // yalnız seçilen nesnede ara: büyük projede donmayı önler
+      try { objPt = findSnap(e.clientX, e.clientY, { touch: true, surf: true }); } finally { isoSet = sv; }
+      picked = objPt; selectObj(o);
+    }   // boş yere dokunmak seçimi bozmaz
     return;
   }
   if (tool === 'pt' && !measureOn) {                           // nokta modu: tek dokunuş = seç, ekranın her yerine çift dokunuş = seçili noktaya yaklaş
@@ -2847,6 +2888,7 @@ function drawOverlay() {
     for (let i = 0, n = KK.length; i < n && drawn < 30000; i++) {
       if (KK[i] !== 4 || layerVis[LL[i]] === false) continue;
       if (isoSet && !isoPtVis(i, T[i * 3], T[i * 3 + 1], T[i * 3 + 2])) continue;
+      if (sec.on && !secVis(T[i * 3], T[i * 3 + 1], T[i * 3 + 2])) continue;
       if (occ.on && occHidden(T[i * 3], T[i * 3 + 1], T[i * 3 + 2])) continue;
       if (!proj(T[i * 3], T[i * 3 + 1], T[i * 3 + 2])) continue;
       const x = PO[0], y = PO[1];
@@ -2859,7 +2901,7 @@ function drawOverlay() {
     if (SN.labels && SN.labels.length) {
       octx.font = '600 13px system-ui, sans-serif'; octx.textBaseline = 'middle'; let nl = 0;
       for (const lb of SN.labels) {
-        if (layerVis[lb.layer] === false || nl > 3000 || !isoLabVis(lb)) continue;
+        if (layerVis[lb.layer] === false || nl > 3000 || !isoLabVis(lb) || (sec.on && !secVis(lb.p[0], lb.p[1], lb.p[2]))) continue;
         if (occ.on && occHidden(lb.p[0], lb.p[1], lb.p[2])) continue;
         if (!proj(lb.p[0], lb.p[1], lb.p[2])) continue;
         const x0 = PO[0], y0 = PO[1];
@@ -2925,6 +2967,16 @@ function drawOverlay() {
       }
     }
     if (R.n >= 3 && ok.length === aPts.length) { const cx = ok.reduce((s, q) => s + q[0], 0) / ok.length, cy = ok.reduce((s, q) => s + q[1], 0) / ok.length; drawLabel(octx, fmt(R.a3) + ' m²', cx - 30, cy, '#0b3f93'); }
+  }
+  if (window.__secPts && window.__secPts.length) {
+    window.__secPts.forEach((q, i) => { if (proj(q[0], q[1], q[2])) { const x = PO[0], y = PO[1]; octx.beginPath(); octx.arc(x, y, 7, 0, 6.2832); octx.fillStyle = '#ff9d00'; octx.fill(); octx.lineWidth = 2; octx.strokeStyle = '#fff'; octx.stroke(); octx.fillStyle = '#2a0f45'; octx.font = '700 11px system-ui'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(String(i + 1), x, y + 0.5); } });
+  }
+  if (sec.on && window.__secCorners) {                                                        // kesit düzlemi (turuncu çerçeve)
+    const C = window.__secCorners(), sp = C.map(c => proj(c[0], c[1], c[2]) ? [PO[0], PO[1]] : null);
+    if (sp.every(Boolean)) {
+      octx.beginPath(); sp.forEach((q, i) => i ? octx.lineTo(q[0], q[1]) : octx.moveTo(q[0], q[1])); octx.closePath();
+      octx.fillStyle = 'rgba(255,157,0,.10)'; octx.fill(); octx.lineWidth = 2; octx.strokeStyle = '#ff9d00'; octx.setLineDash([9, 5]); octx.stroke(); octx.setLineDash([]);
+    }
   }
   if (myPos && proj(myPos[0], myPos[1], picked ? picked.p[2] : controls.target.z)) {     // telefonun konumu (mavi)
     const x = PO[0], y = PO[1];
@@ -3311,6 +3363,132 @@ controls.addEventListener('change', () => hcWake(30));
     msg('Bu cihazda doğrudan paylaşım yok: resim indirildi (' + r.name + '). WhatsApp’ta 📎 ile ekleyin; bilgisayarda 📋 Kopyala + Ctrl+V da olur.');
   };
   window.__mk = { S, open, close };
+})();
+
+
+/* ---------- Kesit düzlemi: modeli bir düzlemle keser, kesilen tarafı gizler ----------
+   Yalnızca ekranda görünümü etkiler (GPU kırpma); proje dosyası ve koordinatlar değişmez. */
+(() => {
+  const $s = id => document.getElementById(id), AX = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+  let box = null, secPickOn = false, secPts = [], pick3 = false;
+  function start3() {
+    secPts = []; window.__secPts = secPts; pick3 = true; secPickOn = true; window.__secPickOn = true;
+    const h = $s('secHint'); h.style.display = 'block'; h.textContent = '1. köşeye dokunun (çeliğe yaklaşıp köşe noktasını seçin)'; hcWake(30); show();
+    $s('secVal').textContent = '3 nokta seçin';
+  }
+  function from3() {
+    const A = secPts[0], B = secPts[1], C = secPts[2];
+    const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const L = Math.hypot(n[0], n[1], n[2]), lu = Math.hypot(u[0], u[1], u[2]), lv = Math.hypot(v[0], v[1], v[2]);
+    if (!(L > 1e-9 * Math.max(lu * lv, 1e-12)) || L < 1e-6 * lu * lv) return false;     // aynı doğru üzerinde
+    n = n.map(x => x / L);
+    const d = new THREE.Vector3(); camera.getWorldDirection(d); if (n[0] * d.x + n[1] * d.y + n[2] * d.z > 0) n = n.map(x => -x);  // kameraya bakan yön
+    box = bounds(); sec.n = n; sec.ax = 'p'; range(); sec.p0 = n[0] * A[0] + n[1] * A[1] + n[2] * A[2]; sec.pos = sec.p0;
+    sec.pc = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3]; sec.pr = Math.max(lu, lv, Math.hypot(C[0] - B[0], C[1] - B[1], C[2] - B[2]));
+    sec.flip = false; return true;
+  }
+  const fm = v => v.toFixed(3).replace('.', ',');
+  const num = t => { const v = parseFloat(String(t).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; };
+  function bounds() {
+    const b = new THREE.Box3();
+    [modelRoot, lineRoot].forEach(rt => rt && rt.children.forEach(o => { if (o.geometry && o.geometry.boundingBox) b.union(o.geometry.boundingBox); }));
+    if (b.isEmpty()) b.set(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1));
+    return b;
+  }
+  function range() {                                  // düzlem normali boyunca model sınırları
+    const n = sec.n, c = [box.min, box.max]; let lo = 1e30, hi = -1e30;
+    for (let i = 0; i < 8; i++) { const d = n[0] * c[i & 1].x + n[1] * c[(i >> 1) & 1].y + n[2] * c[(i >> 2) & 1].z; if (d < lo) lo = d; if (d > hi) hi = d; }
+    sec.min = lo; sec.max = hi;
+  }
+  function planes() {
+    const s = sec.flip ? -1 : 1, n = sec.n, L = [new THREE.Plane(new THREE.Vector3(-s * n[0], -s * n[1], -s * n[2]), s * sec.pos)];
+    if (sec.th > 0) L.push(new THREE.Plane(new THREE.Vector3(s * n[0], s * n[1], s * n[2]), sec.th - s * sec.pos));
+    return L;
+  }
+  function label() {
+    const i = { x: 0, y: 1, z: 2 }[sec.ax], name = { x: 'E', y: 'N', z: 'Z' }[sec.ax];
+    if (sec.ax === 'p') return '3 nokta · öteleme ' + fm(sec.pos - sec.p0) + ' m';
+    return i !== undefined ? name + ' = ' + fm(sec.pos + origin[i]) : 'derinlik ' + fm(sec.pos - sec.min) + ' m';
+  }
+  function show() {
+    const i = { x: 0, y: 1, z: 2 }[sec.ax];
+    $s('secN').value = fm(sec.ax === 'p' ? sec.pos - sec.p0 : i !== undefined ? sec.pos + origin[i] : sec.pos - sec.min);
+    $s('secVal').textContent = label() + (sec.th > 0 ? ' · dilim ' + fm(sec.th) + ' m' : '') + (sec.flip ? ' · ters' : '');
+    $s('secR').value = String(Math.round((sec.pos - sec.min) / Math.max(sec.max - sec.min, 1e-9) * 1000));
+    document.querySelectorAll('#secAx [data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === sec.ax));
+    $s('secFlip').classList.toggle('on', sec.flip); $s('secPick').classList.toggle('on', secPickOn);
+  }
+  function apply() { sec.on = true; $s('secUD').style.display = 'flex';  renderer.clippingPlanes = planes(); $('btnSec').classList.add('primary'); show(); hcWake(45); }
+  function off() {
+    sec.on = false; secPickOn = false; pick3 = false; secPts = []; window.__secPts = secPts; window.__secPickOn = false; $s('secHint').style.display = 'none'; $s('secUD').style.display = 'none'; try { renderer.clippingPlanes = []; } catch (_) {}
+    $s('sec').style.display = 'none'; $('btnSec').classList.remove('primary'); hcWake(45);
+  }
+  function setAxis(a, keepPos) {
+    if (!modelRoot) return; box = bounds();
+    if (a === 'p') { if (sec.ax === 'p' && sec.on && sec.pc) { start3(); return; } start3(); return; }
+    secPts = []; window.__secPts = secPts; $s('secHint').style.display = 'none';
+    if (a === 'v') { const d = new THREE.Vector3(); camera.getWorldDirection(d); sec.n = [-d.x, -d.y, -d.z]; } else sec.n = AX[a].slice();
+    sec.ax = a; range();
+    if (!keepPos || !sec.on) sec.pos = (sec.min + sec.max) / 2;
+    sec.pos = Math.min(sec.max, Math.max(sec.min, sec.pos)); apply();
+  }
+  function openSec() {
+    if (!modelRoot) { alert && 0; return; }
+    $s('sec').style.display = 'block';
+    if (!sec.on) setAxis(sec.ax === 'v' ? 'z' : sec.ax, false);
+  }
+  $('btnSec').onclick = () => { if (sec.on || $s('sec').style.display === 'block') off(); else openSec(); };
+  $s('secX').onclick = off;
+  $s('secMin').onclick = () => { const b = $s('secBody'), c = b.style.display === 'none'; b.style.display = c ? '' : 'none'; $s('secMin').textContent = c ? '▾' : '▸'; };
+  document.querySelectorAll('#secAx [data-a]').forEach(b => b.onclick = () => setAxis(b.dataset.a, false));
+  $s('secR').oninput = e => { sec.pos = sec.min + (sec.max - sec.min) * (+e.target.value) / 1000; apply(); };
+  const step = () => num($s('secS').value) || 0.1;
+  $s('secM').onclick = () => { sec.pos = Math.max(sec.min, sec.pos - step()); apply(); };
+  $s('secP').onclick = () => { sec.pos = Math.min(sec.max, sec.pos + step()); apply(); };
+  $s('secN').onchange = () => {
+    const v = num($s('secN').value); if (isNaN(v)) { show(); return; }
+    const i = { x: 0, y: 1, z: 2 }[sec.ax]; sec.pos = Math.min(sec.max, Math.max(sec.min, sec.ax === 'p' ? sec.p0 + v : i !== undefined ? v - origin[i] : sec.min + v)); apply();
+  };
+  $s('secFlip').onclick = () => { sec.flip = !sec.flip; apply(); };
+  $s('secT').onchange = () => { const v = num($s('secT').value); sec.th = isNaN(v) || v < 0 ? 0 : v; $s('secT').value = String(sec.th).replace('.', ','); apply(); };
+  $s('secPick').onclick = () => { pick3 = false; secPickOn = !secPickOn; window.__secPickOn = secPickOn; show(); if (secPickOn) $s('secVal').textContent = 'modelde bir noktaya dokunun'; };
+  window.__secSetPoint = p => {
+    if (pick3) {
+      secPts.push(p.slice()); hcWake(30); const h = $s('secHint');
+      if (secPts.length < 3) { h.textContent = (secPts.length + 1) + '. köşeye dokunun'; return; }
+      pick3 = false; secPickOn = false; window.__secPickOn = false;
+      if (!from3()) { secPts = []; window.__secPts = secPts; h.textContent = 'Üç nokta aynı doğru üzerinde; yeniden seçin.'; setTimeout(start3, 1200); return; }
+      h.style.display = 'none'; secPts = []; window.__secPts = secPts; apply(); return;
+    }
+    const n = sec.n; sec.pos = Math.min(sec.max, Math.max(sec.min, n[0] * p[0] + n[1] * p[1] + n[2] * p[2]));
+    secPickOn = false; window.__secPickOn = false; apply();
+  };
+  window.__secCorners = () => {                         // düzlemin ekrandaki çerçevesi (model sınırı içinde)
+    const b = box || bounds(), n = sec.n, ax = sec.ax;
+    if (ax === 'x' || ax === 'y' || ax === 'z') {
+      const k = { x: 0, y: 1, z: 2 }[ax], a = [(k + 1) % 3, (k + 2) % 3], lo = [b.min.x, b.min.y, b.min.z], hi = [b.max.x, b.max.y, b.max.z], C = [];
+      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([u, v]) => { const q = [0, 0, 0]; q[k] = sec.pos; q[a[0]] = u ? hi[a[0]] : lo[a[0]]; q[a[1]] = v ? hi[a[1]] : lo[a[1]]; C.push(q); });
+      return C;
+    }
+    const c = (ax === 'p' && sec.pc) ? new THREE.Vector3(sec.pc[0], sec.pc[1], sec.pc[2]) : b.getCenter(new THREE.Vector3()), nn = new THREE.Vector3(n[0], n[1], n[2]), d = sec.pos - nn.dot(c); c.addScaledVector(nn, d);
+    const up = Math.abs(nn.z) > 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1), u = new THREE.Vector3().crossVectors(up, nn).normalize(), w = new THREE.Vector3().crossVectors(nn, u), H = (ax === 'p' && sec.pr) ? Math.max(sec.pr * 1.8, modelSize * 0.04) : Math.max(modelSize, 1) * 0.55;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = c.clone().addScaledVector(u, i * H).addScaledVector(w, j * H); return [q.x, q.y, q.z]; });
+  };
+  function nudge(dir) { sec.pos = Math.min(sec.max, Math.max(sec.min, sec.pos + dir * step())); apply(); }
+  [['secUp', 1], ['secDn', -1]].forEach(([id, dir]) => {
+    const b = $s(id); let t1 = null, t2 = null;
+    const stop = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); nudge(dir); stop(); t1 = setTimeout(() => { t2 = setInterval(() => nudge(dir), 90); }, 380); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
+  });
+  window.addEventListener('keydown', e => {
+    if (!sec.on || e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === ']' || e.key === 'PageUp') { nudge(1); e.preventDefault(); } else if (e.key === '[' || e.key === 'PageDown') { nudge(-1); e.preventDefault(); }
+  });
+  $s('secR').addEventListener('wheel', e => { e.preventDefault(); nudge(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  window.__secOff = off;
+  window.__sec = { sec, setAxis, openSec };
 })();
 
 /* Dışarıdan (Flutter / test) çağrılabilir */
@@ -4061,7 +4239,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v88';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v91';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
