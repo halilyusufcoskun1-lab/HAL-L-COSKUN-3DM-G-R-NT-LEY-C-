@@ -114,6 +114,26 @@
   .hfoot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(var(--sab) + 12px);display:flex;justify-content:space-between;align-items:center;gap:10px;
     font-size:12px;color:#e6d9f7;background:linear-gradient(180deg,rgba(20,8,36,0),#160826 40%)}
   .hfoot i{font-family:"Brush Script MT","Segoe Script",cursive;font-size:14px;color:#fff;text-align:right}
+  /* ---------- Bilgisayar (geniş ekran) düzeni: telefon gibi dar değil, ekrana yayılır ---------- */
+  @media (min-width:900px) and (min-height:560px){
+    #home{padding:calc(var(--sat) + 16px) 32px calc(var(--sab) + 60px);
+      background:radial-gradient(ellipse 300% 600px at 20% -10%,#5a2a94 0%,rgba(90,40,140,0) 60%),linear-gradient(180deg,#1d0a33 0%,#220e3b 55%,#160826 100%)}
+    #home .wrap{max-width:1280px;margin-top:max(0px,calc((100vh - 760px)/2 - 30px));display:grid;grid-template-columns:minmax(380px,42fr) 58fr;grid-template-rows:auto 1fr;column-gap:36px;align-items:start}
+    .hhead{grid-column:1;grid-row:1;padding:0 2px 14px}
+    .hfoto{width:104px;height:104px}
+    .hlogo{font-size:clamp(56px,6vw,92px)}
+    .hsub{font-size:clamp(14px,1.3vw,20px)}
+    .hhero{grid-column:1;grid-row:2;margin:0}
+    .tiles{grid-column:2;grid-row:1 / span 2;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start}
+    .tile{min-height:clamp(120px,15.5vh,160px);gap:8px;border-radius:18px;transition:transform .12s,background .12s}
+    .tile:hover{transform:translateY(-3px);background:linear-gradient(180deg,rgba(120,64,180,.95),rgba(52,20,88,.98));border-color:rgba(220,190,255,.95)}
+    .tile .ic{font-size:clamp(38px,4.4vh,50px)}
+    .tile .tx{font-size:clamp(15px,1.25vw,19px)}
+    .tile .ar{font-size:20px;right:12px;bottom:8px}
+    .hfoot{padding:12px 32px 14px;font-size:14px}.hfoot i{font-size:18px}
+    #sheet{align-items:center}
+    #sheet .box{width:min(640px,92vw);border-radius:18px;padding-bottom:18px}
+  }
   #sheet{position:fixed;inset:0;z-index:40;display:none;background:rgba(14,5,26,.72);align-items:flex-end;justify-content:center}
   #sheet .box{width:min(560px,100%);max-height:88vh;overflow-y:auto;background:#2a1048;border:1.5px solid rgba(190,150,255,.6);border-radius:18px 18px 0 0;
     padding:16px 16px calc(var(--sab) + 18px);color:#fff}
@@ -207,8 +227,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v68</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v68</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v72</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v72</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -847,14 +867,14 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tAplH"><span class="ic">📐</span><span class="tx">Aplikasyon Hazırla<br>APL-TXT</span><span class="ar">›</span></button>
     <button class="tile" id="tRep"><span class="ic">📄</span><span class="tx">Rapor<br>PDF</span><span class="ar">›</span></button>
     <button class="tile" id="tCnv"><span class="ic">🧭</span><span class="tx">Koordinat<br>Dönüşümü</span><span class="ar">›</span></button>
-    <button class="tile" id="tOff"><span class="ic">📴</span><span class="tx">Çevrimdışı<br>Çalışma</span><span class="ar">›</span></button>
+    <button class="tile" id="tOff"><span class="ic">📴</span><span class="tx">Çevrimdışı<br>Çalışma / Yükle</span><span class="ar">›</span></button>
     <button class="tile" id="tTs"><span class="ic">📘</span><span class="tx">Total Station<br>Rehberi</span><span class="ar">›</span></button>
     <button class="tile" id="tCvt"><span class="ic">🗜️</span><span class="tx">Dönüştür<br>3DM → HC3DM</span><span class="ar">›</span></button>
     <button class="tile" id="tDuy"><span class="ic">🔔</span><span class="tx">Duyurular</span><span class="ar">›</span></button>
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v68 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v72 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -904,7 +924,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v68',
+      sürüm: 'v72',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3686,7 +3706,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v68';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v72';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -3719,13 +3739,19 @@ async function offOpen() {
   openSheet('<h2>📴 Çevrimdışı Çalışma <span class="x">✕</span></h2>' +
     '<div class="msg" style="font-size:15px"><b>' + (st.k === 'ok' ? '✅ ' : '⚠️ ') + st.t + '</b><br>Sürüm: <b>' + OFF_VER + '</b></div>' +
     '<div class="msg"><b>İnternetsiz çalışanlar:</b> 3D görüntüleyici, aplikasyon (point atma, APL kaydı), rapor PDF, koordinat dönüşümü.<br><b>İnternet isteyenler:</b> harita altlığı (uydu/yol) ve yol tarifi.<br><br>Önce internetle bir kere açın; bu ekranda “hazır” yazınca sinyalsiz yerde de açılır. İnternet varken uygulama her açılışta kendini yeniler, eski sürümde kalmaz.</div>' +
-    (hcStandalone() ? '<div class="msg">📲 Uygulama ana ekrana yüklü ✓</div>' : '<button class="go" id="offInst">📲 Ana ekrana ekle (uygulama olarak yükle)</button><div class="msg" id="offInstMsg"></div>') +
+    (hcStandalone() ? '<div class="msg">📲 <b>Uygulama bu cihaza yüklü ✓</b></div>' :
+      '<div class="msg" style="border:1px solid rgba(190,150,255,.6);border-radius:12px;padding:10px 12px"><b>📲 Uygulama olarak yükle</b> (ana ekrana / masaüstüne simge ekler)<br><br>' +
+      '<b>Windows ve Android</b> (Chrome veya Edge): aşağıdaki <b>“Uygulama olarak yükle”</b> düğmesine basın, çıkan soruyu onaylayın.<br><br>' +
+      '<b>iPhone / iPad</b> (Safari): bu düğme yalnız Windows ve Android içindir. Safari’de alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokunun → <b>“Ana Ekrana Ekle”</b> seçin.</div>' +
+      '<button class="go" id="offInst">📲 Uygulama olarak yükle (Windows / Android)</button><div class="msg" id="offInstMsg"></div>') +
     '<button class="go" id="offNow">🔄 Şimdi çevrimdışı için hazırla / yenile</button><button class="go alt" id="offClr">🗑 Çevrimdışı kaydı sil</button><div class="msg" id="offMsg"></div>');
   if ($('offInst')) $('offInst').onclick = async () => {
     if (hcInstEv) { try { hcInstEv.prompt(); await hcInstEv.userChoice; } catch (_) {} hcInstEv = null; return; }
-    $('offInstMsg').innerHTML = /Android/i.test(navigator.userAgent)
-      ? 'Chrome’un sağ üstündeki <b>⋮</b> menüsünü açın → <b>“Uygulamayı yükle”</b> veya <b>“Ana ekrana ekle”</b> seçin. (Seçenek görünmüyorsa sayfayı bir kez yenileyip 1 dakika bekleyin.)'
-      : (/iPhone|iPad/i.test(navigator.userAgent) ? 'Safari’de alttaki <b>Paylaş</b> düğmesine → <b>“Ana Ekrana Ekle”</b> dokunun.' : 'Tarayıcının adres çubuğundaki <b>yükle</b> simgesini kullanın.');
+    $('offInstMsg').innerHTML = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? '<b>Bu cihaz Apple.</b> Düğme yalnız Windows ve Android içindir. Safari’de alttaki <b>Paylaş</b> düğmesine → <b>“Ana Ekrana Ekle”</b> dokunun.'
+      : (/Android/i.test(navigator.userAgent)
+        ? 'Chrome’un sağ üstündeki <b>⋮</b> menüsünü açın → <b>“Uygulamayı yükle”</b> veya <b>“Ana ekrana ekle”</b> seçin. (Seçenek görünmüyorsa sayfayı bir kez yenileyip 1 dakika bekleyin.)'
+        : 'Edge: <b>⋯</b> menüsü → <b>Diğer araçlar → Uygulamalar → Bu siteyi uygulama olarak yükle</b>. Chrome: <b>⋮</b> → <b>Yayınla ve paylaş → Yükle</b>. (Zaten yüklüyse bu düğme çalışmaz.)');
   };
   $('offNow').onclick = async () => {
     $('offMsg').textContent = 'İndiriliyor…';
