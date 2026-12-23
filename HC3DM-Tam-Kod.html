@@ -247,8 +247,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v87</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v87</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v88</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v88</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -267,7 +267,8 @@
   <button class="btn primary" id="btnAplPt" style="display:none" title="Aplikasyon noktası atmaya başla">📍 Point At</button>
   <button class="btn" id="btnIso" style="display:none" title="Seçili nesneyi tek başına göster (karmaşadan ayır)">🔍 İzole</button>
   <button class="btn" id="btnIsoAdd" style="display:none" title="Seçili nesneyi izole görünüme ekle">＋ Ekle</button>
-  <button class="btn" id="btnMeasure" title="İki nokta arası mesafeyi ölçer (Esc ile çık)">Ölç</button>
+  <button class="btn" id="btnMeasure" title="İki nokta arası mesafe, kot farkı, eğim ve azimut (Esc ile çık)">Ölç</button>
+  <button class="btn" id="btnArea" title="Köşelere dokunarak alan ve çevre ölçer (Esc ile çık)">Alan</button>
   <button class="btn" id="btnMark" title="Ekrana yazı, ok, çizim ekle; bölge seçip WhatsApp ile gönder">✏️ İşaretle</button>
   <button class="btn" id="btnMenu" title="Diğer işlemler">☰</button>
 </div>
@@ -895,7 +896,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v87 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v88 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="mk">
   <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas><canvas id="mkLive"></canvas>
   <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
@@ -969,7 +970,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v87',
+      sürüm: 'v88',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -1861,7 +1862,7 @@ let isoSet = null, isoBox = null, isoLines = null, isoOrig = new Map();
 function clearModel() {
   isoSet = null; isoBox = null; isoOrig = new Map(); if (isoLines) { scene.remove(isoLines); isoLines.geometry.dispose(); isoLines = null; } try { isoUi(); } catch (_) {}
   [modelRoot, lineRoot].forEach(r => { if (r) { scene.remove(r); r.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } });
-  mPts = [];
+  mPts = []; aPts = [];
   clearLabels3D(); clearPick(); curRes = null;
   modelRoot = lineRoot = null; layerObjs = new Map(); SN = null; picked = null; hover = null; zoomDest = null; pivotSet = false;
 }
@@ -2587,26 +2588,52 @@ function findFilePoint(sx, sy) {
   finally { SNAPS.forEach((x, i) => x.on = sv[i]); masterOn = mo; }
 }
 
-let measureOn = false, mPts = [];
+let measureOn = false, mPts = [], aPts = [], mKind = 'dist';
+function areaCalc(P) {                                  // P: yerel koordinatlı noktalar
+  const n = P.length; let per = 0, open = 0;
+  for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); per += d; if (i < n - 1) open += d; }
+  if (n < 3) return { n, per, open, a3: 0, ap: 0 };
+  const o = P[0]; let cx = 0, cy = 0, cz = 0, ap = 0;
+  for (let i = 1; i < n - 1; i++) {                     // üçgen yelpazesi: 3B vektör alanı + plan (XY) alanı
+    const ax = P[i][0] - o[0], ay = P[i][1] - o[1], az = P[i][2] - o[2], bx = P[i + 1][0] - o[0], by = P[i + 1][1] - o[1], bz = P[i + 1][2] - o[2];
+    cx += ay * bz - az * by; cy += az * bx - ax * bz; cz += ax * by - ay * bx; ap += ax * by - ay * bx;
+  }
+  return { n, per, open, a3: Math.hypot(cx, cy, cz) / 2, ap: Math.abs(ap) / 2 };
+}
 function measureText() {
   const t = $('coordTxt');
+  if (mKind === 'area') {
+    if (!aPts.length) { t.innerHTML = '<span class="tag">ALAN</span><span class="pre">Alanın köşelerine sırayla dokunun (en az 3 nokta).</span>'; return; }
+    const R = areaCalc(aPts.map(q => q.p)), btn = '&nbsp;<button class="btn" data-a="u" style="padding:4px 9px;font-size:12px">↶ Son nokta</button> <button class="btn" data-a="c" style="padding:4px 9px;font-size:12px">Sıfırla</button>';
+    if (R.n < 3) t.innerHTML = `<span class="tag">ALAN</span>${R.n} nokta · <b>Uzunluk</b> ${fmt(R.open)} m <span class="pre">· alan için en az 3 nokta seçin</span>${btn}`;
+    else t.innerHTML = `<span class="tag">ALAN</span>${R.n} nokta · <b>Alan</b> ${fmt(R.a3)} m² &nbsp;<b>Plan alanı</b> ${fmt(R.ap)} m² &nbsp;<b>Çevre</b> ${fmt(R.per)} m${btn}`;
+    t.querySelectorAll('[data-a]').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (b.dataset.a === 'u') aPts.pop(); else aPts = []; measureText(); hcWake(30); });
+    return;
+  }
   if (!mPts.length) { t.innerHTML = '<span class="tag">ÖLÇ</span><span class="pre">Birinci noktaya dokunun / tıklayın.</span>'; return; }
   if (mPts.length === 1) { const w = worldOf(mPts[0].p); t.innerHTML = `<span class="tag">ÖLÇ</span>1. nokta: <b>E</b> ${fmt(w[0])} &nbsp;<b>N</b> ${fmt(w[1])} &nbsp;<b>Z</b> ${fmt(w[2])} &nbsp;<span class="pre">· şimdi ikinci noktayı seçin</span>`; return; }
   const A = mPts[0].p, B = mPts[1].p, dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
   const d = Math.hypot(dx, dy, dz), h = Math.hypot(dx, dy);
-  t.innerHTML = `<span class="tag">ÖLÇ</span><b>Mesafe</b> ${fmt(d)} m &nbsp;<b>ΔX</b> ${fmt(dx)} &nbsp;<b>ΔY</b> ${fmt(dy)} &nbsp;<b>ΔZ</b> ${fmt(dz)} &nbsp;<b>Yatay</b> ${fmt(h)} m`;
+  let eg = '', az = '';
+  if (h > 1e-9) { const deg = Math.atan(dz / h) * 180 / Math.PI; eg = `<b>Eğim</b> %${(dz / h * 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${deg.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}°)`;
+    const a = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; az = `<b>Azimut</b> ${a.toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}° (${(a * 400 / 360).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} g)`; }
+  else eg = '<b>Eğim</b> dik (yatay mesafe 0)';
+  t.innerHTML = `<span class="tag">ÖLÇ</span><b>Mesafe</b> ${fmt(d)} m &nbsp;<b>ΔX</b> ${fmt(dx)} &nbsp;<b>ΔY</b> ${fmt(dy)} &nbsp;<b>ΔZ (kot farkı)</b> ${fmt(dz)} &nbsp;<b>Yatay</b> ${fmt(h)} m<br>${eg} &nbsp;${az}`;
 }
-function setMeasure(on) {
-  measureOn = on; mPts = []; $('btnMeasure').classList.toggle('primary', on);
+function setMeasure(on, kind) {
+  measureOn = on; mKind = kind || 'dist'; mPts = []; aPts = [];
+  $('btnMeasure').classList.toggle('primary', on && mKind === 'dist'); $('btnArea').classList.toggle('primary', on && mKind === 'area');
   updateDock();
   if (on) measureText(); else setCoord(picked, false);
+  hcWake(30);
 }
-$('btnMeasure').onclick = () => setMeasure(!measureOn);
+$('btnArea').onclick = () => setMeasure(!(measureOn && mKind === 'area'), 'area');
+$('btnMeasure').onclick = () => setMeasure(!(measureOn && mKind === 'dist'), 'dist');
 addEventListener('keydown', e => { if (e.key === 'Escape' && measureOn) setMeasure(false); });
 function commitPick(pt) {
   picked = pt; hover = null;
   if (aplOn) { aplAdd(pt); return; }
-  if (measureOn) { if (mPts.length >= 2) mPts = []; mPts.push(pt); measureText(); return; }
+  if (measureOn) { if (mKind === 'area') { aPts.push(pt); } else { if (mPts.length >= 2) mPts = []; mPts.push(pt); } measureText(); return; }
   setCoord(pt, false);
 }
 /* Çift tıklama: noktaya yaklaş (mesafe ~%45'e iner) ve artık o noktanın etrafında dön */
@@ -2662,6 +2689,7 @@ dom.addEventListener('pointermove', e => {
     const t0 = performance.now();
     hover = (tool === 'pt' && !measureOn) ? findFilePoint(lastMouse.x, lastMouse.y) : findSnap(lastMouse.x, lastMouse.y, { touch: false, surf: false });
     hoverCost = performance.now() - t0; hoverT = performance.now();
+    if (measureOn && (mKind === 'area' || mPts.length >= 2)) return;                // ölçüm sonucu üstüne yazılmasın
     if (hover) setCoord(hover, true); else if (picked) setCoord(picked, false); else setCoord(null);
   });
 });
@@ -2707,7 +2735,7 @@ dom.addEventListener('pointerup', e => {
   lastTap = dbl ? { t: 0, x: 0, y: 0 } : { t: now, x: e.clientX, y: e.clientY };
   if (!pt) { if (dbl) fit(); else if (tool === 'pt' && !measureOn) $('coordTxt').innerHTML = '<span class="pre">Yakında nokta yok. Başka bir noktaya dokunun veya listeden seçin.</span>'; return; }
   if (dbl && aplOn) { aplUndo(true); setPivot(pt); return; }
-  if (dbl && measureOn && mPts.length) mPts.pop();           // çift tıklama = yaklaş, ölçüm noktası ekleme
+  if (dbl && measureOn && (mKind === 'area' ? aPts.length : mPts.length)) { if (mKind === 'area') aPts.pop(); else mPts.pop(); }           // çift tıklama = yaklaş, ölçüm noktası ekleme
   else commitPick(pt);
   if (dbl) { if (measureOn) { picked = pt; measureText(); } setPivot(pt); }
 });
@@ -2870,7 +2898,7 @@ function drawOverlay() {
     aplKept.forEach(drawApl); aplPts.forEach(drawApl);
   }
   // ölçüm çizgisi
-  if (measureOn && mPts.length) {
+  if (measureOn && mKind === 'dist' && mPts.length) {
     const sp = mPts.map(m => proj(m.p[0], m.p[1], m.p[2]) ? [PO[0], PO[1]] : null);
     octx.lineWidth = 2; octx.strokeStyle = '#1769e0'; octx.fillStyle = '#1769e0';
     if (sp[0] && sp[1]) { octx.setLineDash([7, 4]); octx.beginPath(); octx.moveTo(sp[0][0], sp[0][1]); octx.lineTo(sp[1][0], sp[1][1]); octx.stroke(); octx.setLineDash([]); }
@@ -2879,6 +2907,24 @@ function drawOverlay() {
       const A = mPts[0].p, B = mPts[1].p;
       drawLabel(octx, fmt(Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2])) + ' m', (sp[0][0] + sp[1][0]) / 2 + 8, (sp[0][1] + sp[1][1]) / 2 - 10, '#1250ad');
     }
+  }
+  if (measureOn && mKind === 'area' && aPts.length) {                                       // alan çokgeni
+    const sp = aPts.map(m => proj(m.p[0], m.p[1], m.p[2]) ? [PO[0], PO[1]] : null), ok = sp.filter(Boolean);
+    if (ok.length > 1) {
+      octx.beginPath(); ok.forEach((q, i) => i ? octx.lineTo(q[0], q[1]) : octx.moveTo(q[0], q[1]));
+      if (ok.length > 2) { octx.closePath(); octx.fillStyle = 'rgba(23,105,224,.18)'; octx.fill(); }
+      octx.lineWidth = 2; octx.strokeStyle = '#1769e0'; octx.setLineDash([7, 4]); octx.stroke(); octx.setLineDash([]);
+    }
+    octx.fillStyle = '#1769e0'; sp.forEach((q, i) => { if (q) { octx.beginPath(); octx.arc(q[0], q[1], 5, 0, 6.2832); octx.fill(); } });
+    const R = areaCalc(aPts.map(q => q.p));
+    if (ok.length > 1 && aPts.length <= 24) {
+      for (let i = 0; i < aPts.length - (R.n < 3 ? 1 : 0); i++) {
+        const a = sp[i], b = sp[(i + 1) % aPts.length]; if (!a || !b) continue;
+        const A = aPts[i].p, B = aPts[(i + 1) % aPts.length].p;
+        drawLabel(octx, fmt(Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2])), (a[0] + b[0]) / 2 + 6, (a[1] + b[1]) / 2 - 6, '#1250ad');
+      }
+    }
+    if (R.n >= 3 && ok.length === aPts.length) { const cx = ok.reduce((s, q) => s + q[0], 0) / ok.length, cy = ok.reduce((s, q) => s + q[1], 0) / ok.length; drawLabel(octx, fmt(R.a3) + ' m²', cx - 30, cy, '#0b3f93'); }
   }
   if (myPos && proj(myPos[0], myPos[1], picked ? picked.p[2] : controls.target.z)) {     // telefonun konumu (mavi)
     const x = PO[0], y = PO[1];
@@ -2986,10 +3032,19 @@ function updateLabels3D() {
   }
 }
 
+/* Ekran değişmiyorsa yeniden çizilmez (pil, ısınma ve takılma azalır). Dokunma / fare / klavye / yeniden boyutlama / kamera hareketi ekranı uyandırır;
+   başka bir sebepten (GPS, dosya yükleme bitişi) değişirse en geç ~0,7 sn içinde yakalanır. */
+let hcDirty = 60, hcLastR = 0, hcRC = 0;
+const hcWake = n => { if (n > hcDirty) hcDirty = n; };
+['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'dblclick', 'input', 'change', 'touchstart', 'touchmove', 'touchend', 'resize', 'focus', 'orientationchange']
+  .forEach(ev => addEventListener(ev, () => hcWake(45), { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => hcWake(60));
+controls.addEventListener('change', () => hcWake(30));
 (function loop() {
   requestAnimationFrame(loop);
   if (window.__mkOn) return;
   { const hm = document.getElementById('home'); if (hm && hm.style.display !== 'none') return; }
+  { const nt = performance.now(); if (hcDirty <= 0 && !zoomDest && nt - hcLastR < 700) return; hcLastR = nt; if (hcDirty > 0) hcDirty--; hcRC++; }
   if (zoomDest) {                                            // kamera yumuşakça yaklaşır, nokta dönme merkezi olur
     controls.target.lerp(zoomDest.target, 0.25);
     camera.position.lerp(zoomDest.pos, 0.25);
@@ -3260,6 +3315,7 @@ function updateLabels3D() {
 
 /* Dışarıdan (Flutter / test) çağrılabilir */
 window.__hc = {
+  renders: () => hcRC, dirty: () => hcDirty, meas: () => ({ mPts, aPts, mKind }),
   loadFile,
   snapAt: (x, y, o) => findSnap(x, y, o || { surf: true }),
   project: (p) => { refreshVP(); return proj(p[0], p[1], p[2]) ? [PO[0], PO[1]] : null; },
@@ -4005,7 +4061,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v87';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v88';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
