@@ -227,8 +227,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v76</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v76</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v77</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v77</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -874,7 +874,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v76 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v77 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -924,7 +924,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v76',
+      sürüm: 'v77',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3708,7 +3708,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v76';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v77';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -3778,6 +3778,11 @@ $('tOff').onclick = offOpen;
     const blob = await rs.blob(), nm = decodeURIComponent(rs.headers.get('x-ad') || 'paylasilan.3dm');
     await c.delete(k);
     showHome(false);
+    if (blob.size < 2000 && (/^shared\.txt$/i.test(nm) || /^text\//.test(blob.type || ''))) {      // WhatsApp dosyayı değil yalnız yazıyı (dosya adını) göndermiş
+      let tx = ''; try { tx = (await blob.text()).slice(0, 60); } catch (_) {}
+      showErr('WhatsApp dosyanın kendisini değil, yalnızca yazıyı gönderdi' + (tx ? ' (“' + tx + '”)' : '') + '. Dosyayı WhatsApp’ta açıp telefona kaydedin; sonra üstteki “Dosya Aç” ile telefondan seçin.');
+      return;
+    }
     loadFile(new File([blob], nm));
   } catch (_) {}
 })();
