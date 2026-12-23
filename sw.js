@@ -24,6 +24,19 @@ async function revalidate(url, cache, old) {
 }
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
+  if (q.method === 'POST' && u.origin === self.location.origin && u.searchParams.get('paylas') === '1') {   // WhatsApp / Dosyalar "Birlikte aç"
+    e.respondWith((async () => {
+      try {
+        const fd = await q.formData(), f = fd.get('dosya');
+        if (f && f.size !== undefined) {
+          const sc = await caches.open('hc3dm-share');
+          await sc.put(new Request(self.location.origin + '/__paylasilan__'), new Response(f, { headers: { 'x-ad': encodeURIComponent(f.name || 'paylasilan.3dm') } }));
+        }
+      } catch (_) {}
+      return Response.redirect(new URL(PAGE + '?paylas=1', self.location).href, 303);
+    })());
+    return;
+  }
   if (q.method !== 'GET' || u.origin !== self.location.origin) return;          // harita/yönlendirme istekleri dokunulmaz
   const isPage = q.mode === 'navigate' || /\.html?$/i.test(u.pathname) || u.pathname.endsWith('/');
   if (!isPage) return;
