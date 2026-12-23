@@ -227,8 +227,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v78</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v78</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v79</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v79</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -874,7 +874,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v78 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v79 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -924,7 +924,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v78',
+      sürüm: 'v79',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3708,7 +3708,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v78';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v79';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -3897,7 +3897,9 @@ function cvtOpen() {
     '<div class="msg">Rhino <b>.3dm</b> dosyasını modeli çizmeden okur ve telefonda çok daha hızlı açılan küçük <b>.hc3dm</b> dosyasına çevirir. Koordinatlar aynen korunur, orijinal dosya değişmez.</div>' +
     (touch ? '<div class="msg" style="border-left:4px solid #e0a000"><b>Büyük dosyalar için:</b> 200 MB üzeri dosyalarda telefonun belleği yetmeyebilir. Bu işi <b>bilgisayarda</b> yapıp çıkan küçük dosyayı telefona gönderin (WhatsApp, e-posta, bulut).</div>' : '') +
     '<label class="go" style="display:block;text-align:center;cursor:pointer">📂 .3dm dosyası seç<input id="cvtIn" type="file" style="display:none"></label>' +
+    (window.showDirectoryPicker && !touch ? '<button class="go alt" id="cvtBatch" style="margin-top:10px">🗂️ Klasörü toplu dönüştür (bilgisayar)</button>' : '') +
     '<div class="msg" id="cvtMsg"></div>');
+  if ($('cvtBatch')) $('cvtBatch').onclick = cvtBatch;
   $('cvtIn').onchange = async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     if (!/\.3dm$/i.test(f.name)) { $('cvtMsg').innerHTML = '<b>Bu bir .3dm dosyası değil.</b> Zaten .hc3dm ise "Dosya Aç" ile açın.'; return; }
@@ -3930,6 +3932,113 @@ function cvtOpen() {
   };
 }
 $('tCvt').onclick = cvtOpen;
+/* ---------- Toplu dönüştür (bilgisayar): bir klasördeki ve TÜM alt klasörlerindeki .3dm dosyalarını .hc3dm'ye çevirir ----------
+   Orijinal dosyalara dokunulmaz (yalnız okunur). Dosyalar sırayla, küçükten büyüğe işlenir; hata veren dosya atlanır ve raporlanır.
+   Yarıda kalırsa tekrar başlatınca bitmiş dosyalar atlanır; tarayıcıyı çökerten dosya bir daha denenmez. */
+async function cvtBatch() {
+  const fmt = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : (n / 1048576).toFixed(1) + ' MB';
+  const tm = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ' sa ' : '') + m + ' dk ' + (s % 60) + ' sn'; };
+  const el = id => document.getElementById(id);
+  const STATE = '.hc3dm-toplu-durum.json', MAXB = 1.8 * 1073741824;
+  let src = null, dst = null, items = [], stop = false, running = false, total = 0;
+  openSheet('<h2>🗂️ Toplu dönüştür <span class="x">✕</span></h2>' +
+    '<div class="msg">Seçtiğiniz klasörü ve <b>tüm alt klasörlerini</b> tarar, bulduğu her <b>.3dm</b> dosyasının hafif <b>.hc3dm</b> kopyasını üretir. <b>Orijinal dosyalara dokunulmaz.</b> Bilgisayar açık ve bu pencere açık kalmalı; uyumasın.</div>' +
+    '<label>Çıktı nereye kaydedilsin?</label><select id="tbMode"><option value="sep">Ayrı bir klasöre, aynı klasör düzeniyle (önerilen)</option><option value="same">Her dosyanın hemen yanına</option></select>' +
+    '<button class="go" id="tbSrc">📂 1) Taranacak klasörü seç</button><button class="go" id="tbDst">📤 2) Çıktı klasörünü seç</button>' +
+    '<div class="msg" id="tbInfo"></div>' +
+    '<button class="go" id="tbGo" disabled>▶ Başlat</button><button class="go alt" id="tbStop" style="display:none">⏹ Durdur</button>' +
+    '<div class="msg" id="tbProg"></div><div id="tbLog" style="max-height:200px;overflow:auto;font-size:12px;line-height:1.4;white-space:pre-wrap;opacity:.9"></div>');
+  const info = t => { if (el('tbInfo')) el('tbInfo').innerHTML = t; };
+  const refresh = () => {
+    const same = el('tbMode') && el('tbMode').value === 'same';
+    if (el('tbDst')) el('tbDst').style.display = same ? 'none' : '';
+    if (el('tbGo')) el('tbGo').disabled = running || !(src && items.length && (same || dst));
+  };
+  el('tbMode').onchange = () => { refresh(); };
+  const dirFor = async (root, rel) => { let d = root; for (const n of rel) d = await d.getDirectoryHandle(n, { create: true }); return d; };
+  const scan = async (dir, rel, out) => {
+    for await (const [name, hd] of dir.entries()) {
+      if (hd.kind === 'directory') { if (!/^[.$]/.test(name)) await scan(hd, rel.concat(name), out); }
+      else if (/\.3dm$/i.test(name) && !name.startsWith('~')) { try { const f = await hd.getFile(); out.push({ h: hd, dir, rel, name, size: f.size, mod: f.lastModified }); } catch (_) {} }
+    }
+  };
+  el('tbSrc').onclick = async () => {
+    try {
+      const same = el('tbMode').value === 'same';
+      src = await window.showDirectoryPicker({ mode: same ? 'readwrite' : 'read' });
+    } catch (_) { return; }
+    info('Taranıyor…'); items = [];
+    try { await scan(src, [], items); } catch (e) { info('<b>Klasör taranamadı:</b> ' + esc(e && e.message || e)); return; }
+    items.sort((a, b) => a.size - b.size); total = items.reduce((s, x) => s + x.size, 0);
+    info(items.length ? '<b>' + items.length + '</b> adet .3dm dosyası bulundu (toplam <b>' + fmt(total) + '</b>).' : 'Bu klasörde .3dm dosyası bulunamadı.');
+    refresh();
+  };
+  el('tbDst').onclick = async () => {
+    try { dst = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (_) { return; }
+    info((items.length ? '<b>' + items.length + '</b> dosya (' + fmt(total) + ') bulundu. ' : '') + 'Çıktı klasörü: <b>' + esc(dst.name) + '</b>');
+    refresh();
+  };
+  const readState = async (dir) => { try { const f = await (await dir.getFileHandle(STATE)).getFile(); return JSON.parse(await f.text()); } catch (_) { return { current: null, crashed: [] }; } };
+  const writeState = async (dir, st) => { try { const w = await (await dir.getFileHandle(STATE, { create: true })).createWritable(); await w.write(JSON.stringify(st)); await w.close(); } catch (_) {} };
+  const writeText = async (dir, name, t) => { const w = await (await dir.getFileHandle(name, { create: true })).createWritable(); await w.write(new Blob(['\ufeff' + t], { type: 'text/plain' })); await w.close(); };
+  el('tbStop').onclick = () => { stop = true; el('tbStop').textContent = 'Durduruluyor… (bu dosya bitince)'; };
+  el('tbGo').onclick = async () => {
+    if (running) return;
+    const same = el('tbMode').value === 'same', outRoot = same ? src : dst, stDir = outRoot;
+    running = true; stop = false; refresh(); el('tbGo').style.display = 'none'; el('tbStop').style.display = '';
+    let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    const warn = e => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', warn);
+    const log = [], put = t => { log.push(t); if (log.length > 400) log.shift(); const L = el('tbLog'); if (L) { L.textContent = log.slice(-120).join('\n'); L.scrollTop = L.scrollHeight; } };
+    const st = await readState(stDir), crashed = new Set(st.crashed || []);
+    if (st.current) { crashed.add(st.current); put('⚠ Önceki çalışmada tarayıcıyı çökerten dosya atlanacak: ' + st.current); }
+    const rep = { ok: [], skip: [], fail: [] }; let inB = 0, outB = 0, doneB = 0; const t0 = Date.now();
+    for (let i = 0; i < items.length; i++) {
+      if (stop) break;
+      const it = items[i], path = it.rel.concat(it.name).join('/'), oname = it.name.replace(/\.3dm$/i, '') + '.hc3dm';
+      const prog = (extra) => { const P = el('tbProg'); if (!P) return; const el_s = (Date.now() - t0) / 1000, eta = doneB > 0 ? el_s * ((total - doneB) / doneB) : 0; P.innerHTML = '<b>' + (i + 1) + ' / ' + items.length + '</b> · geçen ' + tm(el_s) + (doneB > 0 ? ' · kalan yaklaşık ' + tm(eta) : '') + '<br>' + esc(path) + ' (' + fmt(it.size) + ')' + (extra ? '<br>' + extra : '') + '<br>✅ ' + rep.ok.length + ' · ⏭ ' + rep.skip.length + ' · ❌ ' + rep.fail.length; };
+      prog('okunuyor…'); await nextFrame();
+      try {
+        if (crashed.has(path)) { rep.skip.push(path + ' (önceki denemede tarayıcı çöktü)'); put('⏭ ' + path + ' – önceki denemede çöktüğü için atlandı'); doneB += it.size; continue; }
+        const od = same ? it.dir : await dirFor(dst, it.rel);
+        let exists = null; try { exists = await (await od.getFileHandle(oname)).getFile(); } catch (_) {}
+        if (exists && exists.size > 0 && exists.lastModified >= it.mod) { rep.skip.push(path + ' (zaten dönüştürülmüş)'); put('⏭ ' + path + ' – zaten var'); doneB += it.size; continue; }
+        if (it.size > MAXB) throw new Error('dosya çok büyük (' + fmt(it.size) + '); tarayıcı belleği yetmez');
+        await writeState(stDir, { current: path, crashed: Array.from(crashed) });
+        const f = await it.h.getFile();
+        let buf = new Uint8Array(await f.arrayBuffer());
+        if (!/^3D Geom/.test(String.fromCharCode(...buf.slice(0, 8)))) throw new Error('Rhino .3dm dosyası gibi görünmüyor');
+        prog('Rhino motoru…'); await nextFrame();
+        const Rh = await getRhino();
+        prog('geometri çözülüyor…'); await nextFrame();
+        const doc = Rh.File3dm.fromByteArray(buf); buf = null;
+        let res; try { res = Loader3dm.parse3dm(Rh, null, { doc: doc }); } finally { try { doc.delete(); } catch (_) {} }
+        prog('hafif dosya yazılıyor…'); await nextFrame();
+        const bytes = await HcPack.toFile(res); res = null;
+        const w = await (await od.getFileHandle(oname, { create: true })).createWritable(); await w.write(bytes); await w.close();
+        inB += it.size; outB += bytes.length; doneB += it.size;
+        rep.ok.push(path + '  ' + fmt(it.size) + ' → ' + fmt(bytes.length)); put('✅ ' + path + '  ' + fmt(it.size) + ' → ' + fmt(bytes.length));
+        await writeState(stDir, { current: null, crashed: Array.from(crashed) });
+      } catch (e) {
+        const m = (e && e.message) ? e.message : String(e);
+        rep.fail.push(path + ' – ' + m); put('❌ ' + path + ' – ' + m); doneB += it.size;
+        await writeState(stDir, { current: null, crashed: Array.from(crashed) });
+      }
+      await new Promise(r => setTimeout(r, 30));
+    }
+    removeEventListener('beforeunload', warn); try { lock && lock.release(); } catch (_) {}
+    const el_s = (Date.now() - t0) / 1000;
+    const txt = 'HC 3DM TOPLU DÖNÜŞTÜRME RAPORU\r\nTarih: ' + new Date().toLocaleString('tr-TR') + '\r\nKaynak klasör: ' + src.name + '\r\nSüre: ' + tm(el_s) + (stop ? '\r\n(Kullanıcı tarafından durduruldu)' : '') + '\r\n\r\nDönüştürülen: ' + rep.ok.length + '   Atlanan: ' + rep.skip.length + '   Hatalı: ' + rep.fail.length + '\r\nToplam boyut: ' + fmt(inB) + ' → ' + fmt(outB) + '\r\n\r\n=== HATALI DOSYALAR ===\r\n' + (rep.fail.join('\r\n') || '(yok)') + '\r\n\r\n=== ATLANANLAR ===\r\n' + (rep.skip.join('\r\n') || '(yok)') + '\r\n\r\n=== DÖNÜŞTÜRÜLENLER ===\r\n' + (rep.ok.join('\r\n') || '(yok)') + '\r\n';
+    let rn = 'toplu-donusum-raporu.txt'; try { await writeText(outRoot, rn, txt); } catch (_) { rn = ''; }
+    running = false;
+    if (el('tbStop')) el('tbStop').style.display = 'none';
+    if (el('tbGo')) { el('tbGo').style.display = ''; el('tbGo').textContent = '▶ Tekrar başlat (kalanları sürdür)'; }
+    refresh();
+    if (el('tbProg')) el('tbProg').innerHTML = '<b>' + (stop ? '⏹ Durduruldu.' : '🎉 Bitti.') + '</b> ✅ ' + rep.ok.length + ' dönüştürüldü · ⏭ ' + rep.skip.length + ' atlandı · ❌ ' + rep.fail.length + ' hatalı<br>Boyut: ' + fmt(inB) + ' → <b>' + fmt(outB) + '</b> · süre ' + tm(el_s) + (rn ? '<br>Rapor: <b>' + rn + '</b> (çıktı klasöründe)' : '');
+    put(stop ? '⏹ Durduruldu.' : '🎉 Bitti.');
+  };
+  refresh();
+}
+
 /* ---------- Kullanım sayacı (anonim): yeşil ışık = şu an açık, mavi ışık = uygulamayı kullanan cihaz sayısı ----------
    Veriler Firebase Realtime Database'e yazılır. Adres sayac.json dosyasından okunur (dosya yoksa özellik kapalıdır).
    Kimse tanınmaz: cihaza rastgele bir kod verilir, IP adresi ya da kişisel bilgi toplanmaz. */
