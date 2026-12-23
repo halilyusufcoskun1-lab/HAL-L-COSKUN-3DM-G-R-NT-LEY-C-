@@ -224,8 +224,10 @@
   #mk{position:fixed;inset:0;z-index:70;display:none;background:#1b0a30;touch-action:none;user-select:none;-webkit-user-select:none}
   #mk canvas{position:absolute;left:0;top:0}
   #mkDraw{touch-action:none;cursor:crosshair}
+  #mkLive{pointer-events:none}
+  #mkStamps{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;flex-basis:100%;padding-top:2px;border-top:1px solid rgba(255,255,255,.15)}
   #mkTop,#mkBot{position:absolute;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;
-    padding:6px calc(var(--sar) + 6px) 6px calc(var(--sal) + 6px);background:rgba(42,15,69,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .15s}
+    padding:6px calc(var(--sar) + 6px) 6px calc(var(--sal) + 6px);background:rgba(42,15,69,.92)}
   #mkTop{top:0;padding-top:calc(var(--sat) + 6px);border-bottom:1px solid rgba(244,238,255,.3)}
   #mkBot{bottom:0;padding-bottom:calc(var(--sab) + 6px);border-top:1px solid rgba(244,238,255,.3)}
   #mk.drawing #mkTop,#mk.drawing #mkBot{opacity:.12;pointer-events:none}
@@ -245,8 +247,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v81</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v81</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v82</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v82</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -893,15 +895,24 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v81 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v82 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="mk">
-  <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas>
+  <canvas id="mkBase"></canvas><canvas id="mkDraw"></canvas><canvas id="mkLive"></canvas>
   <input id="mkTxt" type="text" placeholder="Yazı…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
   <div id="mkTop">
     <button class="mb on" data-t="pen">✏️ Kalem</button><button class="mb" data-t="arrow">➚ Ok</button><button class="mb" data-t="line">／ Çizgi</button>
     <button class="mb" data-t="rect">▭ Kutu</button><button class="mb" data-t="ell">◯ Daire</button><button class="mb" data-t="text">T Yazı</button>
     <button class="mb" data-t="crop" title="Gönderilecek bölgeyi sürükleyerek seçin">⛶ Bölge</button>
     <button class="mb" id="mkUndo">↶ Geri al</button><button class="mb" id="mkClear">🗑 Temizle</button><button class="mb x" id="mkClose">✕ Kapat</button>
+    <div id="mkStamps"><b style="color:#ffd400;font:700 12px system-ui">Hazır işaretler:</b>
+      <button class="mb" data-t="cloud" title="Sürükleyerek kutu çizin; bulutla çevrilir">☁️ Bulut</button>
+      <button class="mb" data-t="num" title="Dokunduğunuz yere 1, 2, 3… numara balonu koyar">① Numara</button>
+      <button class="mb" data-t="barrow" title="Başlangıçtan uca sürükleyin: kalın dolgulu ok">➡ Kalın ok</button>
+      <button class="mb" data-t="dim" title="İki uçlu ölçü oku">↔ Ölçü oku</button>
+      <button class="mb" data-t="check" title="Dokunun: onay işareti">✔ Doğru</button>
+      <button class="mb" data-t="cross" title="Dokunun: hata işareti">✖ Hata</button>
+      <button class="mb" data-t="warn" title="Dokunun: uyarı işareti">⚠ Dikkat</button>
+    </div>
   </div>
   <div id="mkBot">
     <span id="mkCols"></span><button class="mb" data-th="0">İnce</button><button class="mb on" data-th="1">Orta</button><button class="mb" data-th="2">Kalın</button>
@@ -958,7 +969,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v81',
+      sürüm: 'v82',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -2977,6 +2988,7 @@ function updateLabels3D() {
 
 (function loop() {
   requestAnimationFrame(loop);
+  if (window.__mkOn) return;
   { const hm = document.getElementById('home'); if (hm && hm.style.display !== 'none') return; }
   if (zoomDest) {                                            // kamera yumuşakça yaklaşır, nokta dönme merkezi olur
     controls.target.lerp(zoomDest.target, 0.25);
@@ -3000,8 +3012,19 @@ function updateLabels3D() {
    Proje dosyasına, koordinatlara ve katmanlara hiçbir şey yazılmaz; yalnızca o anki ekran görüntüsünün üstüne çizilir. */
 (() => {
   const COLS = ['#e5322d', '#ffd400', '#22b14c', '#1e6fff', '#111111', '#ffffff'], TH = [3, 6, 10], FS = [18, 26, 38];
+  const TAP = new Set(['num', 'check', 'cross', 'warn']);
   const S = { on: false, ops: [], tool: 'pen', col: COLS[0], th: 1, k: 1, W: 0, H: 0, cur: null, crop: null, prev: 'pen', txt: null, closeAsk: false };
-  const root = $('mk'), cb = $('mkBase'), cd = $('mkDraw'), inp = $('mkTxt'), msgEl = $('mkMsg');
+  const root = $('mk'), cb = $('mkBase'), cd = $('mkDraw'), cl = $('mkLive'), inp = $('mkTxt'), msgEl = $('mkMsg');
+  let liveQ = 0;
+  const liveClear = () => { cl.getContext('2d').clearRect(0, 0, cl.width, cl.height); };
+  function schedLive() {
+    if (liveQ) return;
+    liveQ = requestAnimationFrame(() => {
+      liveQ = 0; if (!S.cur) return;
+      if (S.cur.t === 'crop') { redraw(); return; }
+      liveClear(); drawOp(cl.getContext('2d'), S.cur, S.k);
+    });
+  }
   const msg = t => { msgEl.textContent = t || ''; };
   $('mkCols').innerHTML = COLS.map((c, i) => '<button class="sw' + (i === 0 ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" title="Renk"></button>').join(' ');
   const lum = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -3025,6 +3048,51 @@ function updateLabels3D() {
     } else if (o.t === 'ell') {
       const cx = (o.a[0] + o.b[0]) / 2, cy = (o.a[1] + o.b[1]) / 2, rx = Math.abs(o.b[0] - o.a[0]) / 2, ry = Math.abs(o.b[1] - o.a[1]) / 2;
       g.beginPath(); g.ellipse(cx * k, cy * k, Math.max(rx * k, 0.5), Math.max(ry * k, 0.5), 0, 0, 6.2832); g.stroke();
+    } else if (o.t === 'cloud') {
+      const x0 = Math.min(o.a[0], o.b[0]), y0 = Math.min(o.a[1], o.b[1]), x1 = Math.max(o.a[0], o.b[0]), y1 = Math.max(o.a[1], o.b[1]);
+      const step = 20 + o.w * 2.5, C = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+      g.beginPath(); g.moveTo(x0 * k, y0 * k);
+      for (let e = 0; e < 4; e++) {
+        const ax = C[e][0], ay = C[e][1], dx = C[e + 1][0] - ax, dy = C[e + 1][1] - ay, len = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.round(len / step));
+        const nx = dy / len, ny = -dx / len, ch = len / n;
+        for (let i = 0; i < n; i++) {
+          const sx = ax + dx * i / n, sy = ay + dy * i / n, ex = ax + dx * (i + 1) / n, ey = ay + dy * (i + 1) / n;
+          g.quadraticCurveTo(((sx + ex) / 2 + nx * ch * 0.95) * k, ((sy + ey) / 2 + ny * ch * 0.95) * k, ex * k, ey * k);
+        }
+      }
+      g.closePath(); g.stroke();
+    } else if (o.t === 'num') {
+      const R = (13 + o.w * 2.4) * k, dk = lum(o.c) > 0.55; g.beginPath(); g.arc(o.p[0] * k, o.p[1] * k, R, 0, 6.2832); g.fillStyle = o.c; g.fill();
+      g.lineWidth = Math.max(2, R * 0.13); g.strokeStyle = dk ? '#000' : '#fff'; g.stroke();
+      g.fillStyle = dk ? '#000' : '#fff'; g.font = '700 ' + R * (o.n > 9 ? 1.0 : 1.25) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(o.n), o.p[0] * k, o.p[1] * k + R * 0.06); g.textAlign = 'left';
+    } else if (o.t === 'check' || o.t === 'cross' || o.t === 'warn') {
+      const S2 = (16 + o.w * 3) * k, x = o.p[0] * k, y = o.p[1] * k;
+      if (o.t === 'warn') {
+        g.beginPath(); g.moveTo(x, y - S2); g.lineTo(x + S2 * 1.05, y + S2 * 0.8); g.lineTo(x - S2 * 1.05, y + S2 * 0.8); g.closePath();
+        g.fillStyle = '#ffd400'; g.fill(); g.lineWidth = S2 * 0.14; g.strokeStyle = '#111'; g.stroke();
+        g.fillStyle = '#111'; g.font = '800 ' + S2 * 1.2 + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, y + S2 * 0.24); g.textAlign = 'left';
+      } else {
+        const path = () => {
+          g.beginPath();
+          if (o.t === 'check') { g.moveTo(x - S2 * 0.9, y); g.lineTo(x - S2 * 0.25, y + S2 * 0.65); g.lineTo(x + S2 * 0.95, y - S2 * 0.75); }
+          else { g.moveTo(x - S2 * 0.8, y - S2 * 0.8); g.lineTo(x + S2 * 0.8, y + S2 * 0.8); g.moveTo(x + S2 * 0.8, y - S2 * 0.8); g.lineTo(x - S2 * 0.8, y + S2 * 0.8); }
+        };
+        g.lineWidth = S2 * 0.46; g.strokeStyle = '#fff'; path(); g.stroke(); g.lineWidth = S2 * 0.28; g.strokeStyle = o.t === 'check' ? '#1fa84a' : '#e5322d'; path(); g.stroke();
+      }
+    } else if (o.t === 'dim') {
+      const x0 = o.a[0], y0 = o.a[1], x1 = o.b[0], y1 = o.b[1], an = Math.atan2(y1 - y0, x1 - x0), L = (12 + o.w * 2.6) * k;
+      g.beginPath(); g.moveTo(x0 * k, y0 * k); g.lineTo(x1 * k, y1 * k); g.stroke();
+      [[x1, y1, an], [x0, y0, an + Math.PI]].forEach(([hx, hy, a]) => {
+        g.beginPath(); g.moveTo(hx * k, hy * k); g.lineTo(hx * k - L * Math.cos(a - 0.45), hy * k - L * Math.sin(a - 0.45)); g.lineTo(hx * k - L * Math.cos(a + 0.45), hy * k - L * Math.sin(a + 0.45)); g.closePath(); g.fill(); g.stroke();
+      });
+    } else if (o.t === 'barrow') {
+      const x0 = o.a[0], y0 = o.a[1], x1 = o.b[0], y1 = o.b[1], len = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy, ny = ux;
+      const sw = 3 + o.w * 0.9, hl = Math.min(len * 0.55, 26 + o.w * 3), hw = sw * 2.6, bl = len - hl;
+      const P = [[x0 + nx * sw, y0 + ny * sw], [x0 + ux * bl + nx * sw, y0 + uy * bl + ny * sw], [x0 + ux * bl + nx * hw, y0 + uy * bl + ny * hw], [x1, y1],
+        [x0 + ux * bl - nx * hw, y0 + uy * bl - ny * hw], [x0 + ux * bl - nx * sw, y0 + uy * bl - ny * sw], [x0 - nx * sw, y0 - ny * sw]];
+      g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0] * k, q[1] * k) : g.moveTo(q[0] * k, q[1] * k)); g.closePath();
+      g.fillStyle = o.c; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = lum(o.c) > 0.55 ? '#000' : '#fff'; g.stroke();
     } else if (o.t === 'text') {
       g.font = '700 ' + o.f * k + 'px system-ui, -apple-system, "Segoe UI", Arial, sans-serif'; g.textBaseline = 'top';
       g.lineWidth = Math.max(2, o.f * 0.2) * k; g.strokeStyle = lum(o.c) > 0.55 ? '#000' : '#fff';
@@ -3033,7 +3101,7 @@ function updateLabels3D() {
   }
   function redraw() {
     const g = cd.getContext('2d'), k = S.k; g.clearRect(0, 0, S.W, S.H);
-    S.ops.forEach(o => drawOp(g, o, k)); if (S.cur) drawOp(g, S.cur, k);
+    S.ops.forEach(o => drawOp(g, o, k));
     if (S.crop) {                                 // seçili bölge dışını karart
       const c = S.crop, x = c.x0 * k, y = c.y0 * k, w = (c.x1 - c.x0) * k, h2 = (c.y1 - c.y0) * k;
       g.save(); g.fillStyle = 'rgba(10,0,25,.55)'; g.beginPath(); g.rect(0, 0, S.W, S.H); g.rect(x, y, w, h2); g.fill('evenodd');
@@ -3045,7 +3113,7 @@ function updateLabels3D() {
     if (t === 'crop' && S.tool === 'crop') { S.crop = null; setTool(S.prev); msg('Bölge kaldırıldı: tüm ekran gönderilir.'); redraw(); return; }
     if (t !== 'crop') S.prev = t; S.tool = t;
     root.querySelectorAll('#mkTop [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    msg(t === 'crop' ? 'Gönderilecek bölgeyi parmakla sürükleyip seçin. (Tekrar basarsanız bölge kalkar)' : t === 'text' ? 'Yazı için ekranda bir yere dokunun.' : '');
+    msg(t === 'crop' ? 'Gönderilecek bölgeyi parmakla sürükleyip seçin. (Tekrar basarsanız bölge kalkar)' : t === 'text' ? 'Yazı için ekranda bir yere dokunun.' : TAP.has(t) ? 'Yerleştirmek için dokunun. Büyüklük: İnce / Orta / Kalın.' : t === 'cloud' ? 'Bulutla çevirmek istediğiniz yeri sürükleyerek kutu çizin.' : (t === 'barrow' || t === 'dim' || t === 'arrow') ? 'Başlangıç noktasından uca sürükleyin.' : '');
     cd.style.cursor = t === 'text' ? 'text' : 'crosshair';
   }
   const pos = e => { const r = cd.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -3054,6 +3122,10 @@ function updateLabels3D() {
     if (S.txt) commitTxt();
     const p = pos(e); S.closeAsk = false;
     if (S.tool === 'text') { S.pendingText = p; e.preventDefault(); return; }
+    if (TAP.has(S.tool)) {
+      const op = { t: S.tool, p, c: S.col, w: TH[S.th] }; if (S.tool === 'num') op.n = S.ops.filter(q => q.t === 'num').length + 1;
+      S.ops.push(op); redraw(); e.preventDefault(); return;
+    }
     try { cd.setPointerCapture(e.pointerId); } catch (_) {}
     root.classList.add('drawing');
     const w = TH[S.th];
@@ -3063,23 +3135,28 @@ function updateLabels3D() {
     S.drag = true; e.preventDefault();
   });
   cd.addEventListener('pointermove', e => {
-    if (!S.drag || !S.cur) return; const p = pos(e);
-    if (S.cur.t === 'pen') { const L = S.cur.pts[S.cur.pts.length - 1]; if (Math.hypot(p[0] - L[0], p[1] - L[1]) >= 1.5) S.cur.pts.push(p); }
-    else S.cur.b = p;
-    if (S.cur.t === 'crop') { const a = S.cur.a, b = S.cur.b; S.crop = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) }; const c0 = S.cur; S.cur = null; redraw(); S.cur = c0; return; }
-    redraw();
+    if (!S.drag || !S.cur) return;
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
+    for (const ev of (evs.length ? evs : [e])) {
+      const p = pos(ev);
+      if (S.cur.t === 'pen') { const L = S.cur.pts[S.cur.pts.length - 1]; if (Math.hypot(p[0] - L[0], p[1] - L[1]) >= 1.5) S.cur.pts.push(p); }
+      else S.cur.b = p;
+    }
+    if (S.cur.t === 'crop') { const a = S.cur.a, b = S.cur.b; S.crop = { x0: Math.min(a[0], b[0]), y0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), y1: Math.max(a[1], b[1]) }; }
+    schedLive();
   });
   const endDrag = e => {
     if (S.pendingText && S.tool === 'text' && e.type === 'pointerup') { const p = S.pendingText; S.pendingText = null; openTxt(p); return; }
     S.pendingText = null;
     if (!S.drag) return; S.drag = false; root.classList.remove('drawing');
-    const c = S.cur; S.cur = null; if (!c) return;
+    const c = S.cur; S.cur = null; liveClear(); if (!c) return;
     if (c.t === 'crop') {
       if (S.crop && (S.crop.x1 - S.crop.x0 < 24 || S.crop.y1 - S.crop.y0 < 24)) { S.crop = null; msg('Bölge çok küçük, tüm ekran gönderilir.'); }
       else if (S.crop) msg('Bölge seçildi ✔  Şimdi isterseniz çizin ya da 📤 Gönder.');
       setTool(S.prev); if (S.crop) msg('Bölge seçildi ✔  Şimdi isterseniz çizin ya da 📤 Gönder.'); redraw(); return;
     }
     if (c.t !== 'pen' && Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]) < 4) { redraw(); return; }
+    if (c.t === 'cloud' && (Math.abs(c.b[0] - c.a[0]) < 20 || Math.abs(c.b[1] - c.a[1]) < 20)) { redraw(); return; }
     S.ops.push(c); redraw();
   };
   cd.addEventListener('pointerup', endDrag); cd.addEventListener('pointercancel', endDrag);
@@ -3103,8 +3180,8 @@ function updateLabels3D() {
   function close(force) {
     commitTxt();
     if (!force && S.ops.length && !S.closeAsk) { S.closeAsk = true; msg('Çizimler silinecek. Kapatmak için tekrar ✕ basın.'); setTimeout(() => { S.closeAsk = false; }, 3000); return; }
-    S.on = false; root.style.display = 'none'; S.ops = []; S.crop = null; S.cur = null; S.closeAsk = false;
-    cb.width = cb.height = cd.width = cd.height = 1;
+    S.on = false; window.__mkOn = false; root.style.display = 'none'; S.ops = []; S.crop = null; S.cur = null; S.closeAsk = false;
+    cb.width = cb.height = cd.width = cd.height = cl.width = cl.height = 1;
   }
   $('mkClose').onclick = () => close(false);
   addEventListener('keydown', e => {
@@ -3120,8 +3197,9 @@ function updateLabels3D() {
     renderer.render(scene, camera);
     const src = renderer.domElement, W = src.width, H = src.height;
     S.W = W; S.H = H; S.k = W / innerWidth;
-    cb.width = cd.width = W; cb.height = cd.height = H;
-    cb.style.width = cd.style.width = innerWidth + 'px'; cb.style.height = cd.style.height = innerHeight + 'px';
+    cb.width = cd.width = cl.width = W; cb.height = cd.height = cl.height = H;
+    cb.style.width = cd.style.width = cl.style.width = innerWidth + 'px'; cb.style.height = cd.style.height = cl.style.height = innerHeight + 'px';
+    window.__mkOn = true;
     const g = cb.getContext('2d'); g.drawImage(src, 0, 0);
     try { g.drawImage($('ov'), 0, 0, W, H); } catch (_) {}
     S.ovc = document.createElement('canvas'); S.ovc.width = W; S.ovc.height = H;
@@ -3129,7 +3207,7 @@ function updateLabels3D() {
     S.ops = []; S.crop = null; S.cur = null; S.on = true; S.closeAsk = false; S.clrAsk = false;
     root.style.display = 'block'; root.classList.remove('drawing');
     $('mkCopy').style.display = (navigator.clipboard && window.ClipboardItem) ? '' : 'none';
-    setTool('pen'); msg('Ekran sabitlendi. Önce 3D görünümü istediğiniz gibi ayarlamak için ✕ ile çıkabilirsiniz.');
+    setTool('pen'); msg('Ekran sabitlendi. Çizimler yalnızca bu resmin üstündedir; proje dosyanız hiç değişmez.');
     redraw();
   }
   $('btnMark').onclick = open;
@@ -3927,7 +4005,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v81';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v82';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
