@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (q.method !== 'GET' || u.origin !== self.location.origin) return;          // harita/yönlendirme istekleri dokunulmaz
-  const isPage = q.mode === 'navigate' || /\.html?$/i.test(u.pathname) || u.pathname.endsWith('/');
+  const isPage = /\.html?$/i.test(u.pathname) || u.pathname.endsWith('/');   // yalnız sayfa adresleri (resim/manifest adresi elle açılınca uygulama dönmesin)
   if (!isPage) return;
   e.respondWith((async () => {
     const cache = await caches.open(C);
