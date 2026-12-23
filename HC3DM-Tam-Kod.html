@@ -227,8 +227,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v77</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v77</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v78</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v78</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -874,7 +874,7 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v77 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v78 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sheet"><div class="box" id="sheetBox"></div></div>
 
 <div id="navscr">
@@ -924,7 +924,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v77',
+      sürüm: 'v78',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -3708,7 +3708,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v77';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v78';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -3824,17 +3824,47 @@ async function duyHash(t) {
   try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hc3dm|' + t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
   catch (_) { let h = 5381; for (const c of 'hc3dm|' + t) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return 'x' + h; }
 }
-function duyAdmin() {
-  const has = store.get('duy_pw', '');
-  openSheet('<h2>🔐 Yönetici <span class="x">✕</span></h2><div class="msg">' + (has ? 'Şifrenizi girin.' : 'İlk kullanım: bu cihaz için bir şifre belirleyin (en az 4 karakter).') + '</div>' +
-    '<input id="duyPw" type="password" style="width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid #6b4aa0;margin:6px 0">' +
-    '<button class="go" id="duyPwOk">' + (has ? 'Giriş' : 'Şifreyi belirle') + '</button><div class="msg" id="duyPwMsg"></div>');
+/* Yönetici girişi: şifre kodu (PBKDF2) GitHub'daki yonetici.json dosyasından okunur; her cihaz AYNI şifreyi ister.
+   Şifre belirlenmemişse hiçbir cihaz yönetici ekranına giremez, yalnızca "şifre kodu üret" ekranı açılır. */
+async function duyHash2(t) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 200000, salt: new TextEncoder().encode('hc3dm-yonetici-v1') }, k, 256);
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+let duyFails = 0;
+async function duyAdmin() {
+  const inp = 'width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid #6b4aa0;margin:6px 0;box-sizing:border-box';
+  openSheet('<h2>🔐 Yönetici <span class="x">✕</span></h2><div class="msg">Kontrol ediliyor…</div>');
+  let hs = '';
+  try {
+    const rs = await fetch(new URL('yonetici.json', location.href).href + '?t=' + Date.now(), { cache: 'no-store' });
+    if (rs.ok) { const j = await rs.json(); hs = String((j && j.h) || ''); if (!/^[0-9a-f]{64}$/.test(hs)) hs = ''; }
+    else if (rs.status !== 404) throw new Error('x');
+  } catch (_) { openSheet('<h2>🔐 Yönetici <span class="x">✕</span></h2><div class="msg">Yönetici girişi için internet bağlantısı gerekir.</div>'); return; }
+  if (!window.crypto || !crypto.subtle) { openSheet('<h2>🔐 Yönetici <span class="x">✕</span></h2><div class="msg">Bu tarayıcıda güvenli giriş desteklenmiyor.</div>'); return; }
+  if (!hs) {                                    // şifre henüz belirlenmemiş: kimse giremez; yalnız kod üretilir
+    openSheet('<h2>🔐 Yönetici şifresi <span class="x">✕</span></h2><div class="msg">Yönetici şifresi henüz belirlenmemiş; bu yüzden şu an hiç kimse yönetici ekranına giremez.<br><br><b>Şifre belirlemek için</b> (yalnızca uygulama sahibi): en az 8 karakterli güçlü bir şifre yazın. Uygulama bir <b>yonetici.json</b> dosyası hazırlar; onu GitHub’a yüklediğinizde şifre tüm cihazlarda geçerli olur.</div>' +
+      '<input id="duyPw" type="password" placeholder="Yeni yönetici şifresi" style="' + inp + '"><input id="duyPw2" type="password" placeholder="Şifre (tekrar)" style="' + inp + '">' +
+      '<button class="go" id="duyPwOk">Dosyayı hazırla</button><div class="msg" id="duyPwMsg"></div>');
+    $('duyPwOk').onclick = async () => {
+      const a = $('duyPw').value, b = $('duyPw2').value;
+      if (a.length < 8) { $('duyPwMsg').textContent = 'En az 8 karakter olmalı.'; return; }
+      if (a !== b) { $('duyPwMsg').textContent = 'İki şifre aynı değil.'; return; }
+      $('duyPwMsg').textContent = 'Hazırlanıyor…';
+      const rs = await aplSaveFile('yonetici.json', JSON.stringify({ h: await duyHash2(a) }, null, 2) + '\n', 'application/json');
+      $('duyPwMsg').innerHTML = (rs && rs.msg ? rs.msg + '<br><br>' : '') + '<b>Hazır.</b> GitHub’da depoya girin → <b>Dosya ekle → Dosya yükle</b> → <b>yonetici.json</b> dosyasını (HC3DM-Tam-Kod.html ile aynı yere) yükleyip <b>Değişiklikleri kaydet</b> deyin. 1-2 dakika sonra şifre her cihazda geçerli olur. Şifrenizi kimseyle paylaşmayın; unutursanız yeni bir yonetici.json üretip yüklemeniz yeter.';
+    };
+    return;
+  }
+  openSheet('<h2>🔐 Yönetici <span class="x">✕</span></h2><div class="msg">Yönetici şifresini girin.</div>' +
+    '<input id="duyPw" type="password" autocomplete="current-password" style="' + inp + '"><button class="go" id="duyPwOk">Giriş</button><div class="msg" id="duyPwMsg"></div>');
   $('duyPwOk').onclick = async () => {
-    const v = $('duyPw').value; if (v.length < 4) { $('duyPwMsg').textContent = 'En az 4 karakter.'; return; }
-    const h = await duyHash(v);
-    if (has && h !== has) { $('duyPwMsg').textContent = 'Şifre yanlış.'; return; }
-    if (!has) store.set('duy_pw', h);
-    duyForm();
+    const v = $('duyPw').value; if (!v) return;
+    $('duyPwMsg').textContent = 'Kontrol ediliyor…';
+    if (duyFails) await new Promise(res => setTimeout(res, Math.min(8000, duyFails * 1500)));
+    let ok = false; try { ok = (await duyHash2(v)) === hs; } catch (_) {}
+    if (!ok) { duyFails++; $('duyPwMsg').textContent = 'Şifre yanlış.'; return; }
+    duyFails = 0; duyForm();
   };
 }
 function duyForm() {
