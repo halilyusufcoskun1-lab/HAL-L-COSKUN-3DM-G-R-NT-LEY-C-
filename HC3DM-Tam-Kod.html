@@ -260,8 +260,8 @@
 
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v91</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v91</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v100</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v100</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -905,12 +905,12 @@ uniform ${T} ${S} u_${C};
     <button class="tile" id="tCnv"><span class="ic">🧭</span><span class="tx">Koordinat<br>Dönüşümü</span><span class="ar">›</span></button>
     <button class="tile" id="tOff"><span class="ic">📴</span><span class="tx">Çevrimdışı<br>Çalışma / Yükle</span><span class="ar">›</span></button>
     <button class="tile" id="tTs"><span class="ic">📘</span><span class="tx">Total Station<br>Rehberi</span><span class="ar">›</span></button>
-    <button class="tile" id="tCvt"><span class="ic">🗜️</span><span class="tx">Dönüştür<br>3DM → HC3DM</span><span class="ar">›</span></button>
+    <button class="tile" id="tCvt"><span class="ic">🗜️</span><span class="tx">Dönüştür<br>3DM · DXF · HC3DM</span><span class="ar">›</span></button>
     <button class="tile" id="tDuy"><span class="ic">🔔</span><span class="tx">Duyurular</span><span class="ar">›</span></button>
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v91 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v100 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sec"><div class="sh"><b>✂ KESİT</b><span id="secVal"></span><button id="secMin" title="Küçült / büyüt">▾</button><button id="secX" title="Kesiti kapat">✕</button></div>
   <div id="secBody">
     <div class="sr" id="secAx"><button data-a="x">Doğu–Batı (X)</button><button data-a="y">Kuzey–Güney (Y)</button><button data-a="z">Kot / Yükseklik (Z)</button><button data-a="v">Ekrana paralel</button><button data-a="p" style="flex:1 0 100%">◣ 3 Nokta ile kesit yüzeyi</button></div>
@@ -994,7 +994,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v91',
+      sürüm: 'v100',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -1995,8 +1995,10 @@ function showWarn(res) {
   $('warnX').onclick = () => { w.style.display = 'none'; };
 }
 
+let curShown = null, curShownName = '';
 let lastRes = null, lastName = '';
 function showResult(res, name, ms) {
+  curShown = res; curShownName = name;
   initColors(res, name);
   clearModel();
   if (res.empty) { $('hint').style.display = 'block'; throw new Error('Görüntülenebilir geometri bulunamadı.'); }
@@ -2022,8 +2024,11 @@ function showResult(res, name, ms) {
 }
 
 let loadingNow = false;
+const HC_BIGMAX = 1.8 * 1073741824;
+const hcBigMsg = n => 'Dosya çok büyük (' + (n / 1073741824).toFixed(2) + ' GB). Tarayıcılar yaklaşık 2 GB üzeri dosyayı belleğe alamaz; bu bir tarayıcı sınırıdır, uygulama aşamaz.<br><b>Çözüm (Rhino’da):</b><br>① <b>SaveSmall</b> komutuyla “küçük kaydet” yapın (önizleme, görüntü ve render ağları atılır; dosya çoğu zaman çok küçülür).<br>② Hâlâ büyükse işi katman gruplarına bölün: katmanları seçip <b>ExportSelected</b> ile parça parça .3dm kaydedin, her parçayı ayrı dönüştürün.';
 async function loadFile(file) {
   if (!file || loadingNow) return;
+  if (file.size > HC_BIGMAX && /\.3dm$/i.test(file.name)) { showErr(hcBigMsg(file.size).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')); return; }
   loadingNow = true;
   $('err').style.display = 'none';
   busy(true, 'Dosya okunuyor (' + Math.round(file.size / 1048576) + ' MB)…'); await nextFrame();
@@ -4239,7 +4244,7 @@ function tsBrand(k) {
 $('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v91';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v100';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -4421,19 +4426,554 @@ function duyForm() {
 }
 $('tDuy').onclick = duyOpen;
 /* ---------- Dönüştür: .3dm dosyasını ekranda çizmeden hafif .hc3dm'ye çevirir ---------- */
+/* ---------- DXF okuyucu (kendi kodumuz) + Rhino dosyası kurucu ----------
+   Autodesk'in herkese açık DXF belgesine göre yazılmıştır; DWG'ye dokunmaz. ASCII DXF okur. */
+const HcDxf = (() => {
+  /* AutoCAD renk indeksi -> RGB (standart palet kurallı üretim) */
+  const ACI = (() => {
+    const T = new Array(256).fill(null), fx = { 1: [255, 0, 0], 2: [255, 255, 0], 3: [0, 255, 0], 4: [0, 255, 255], 5: [0, 0, 255], 6: [255, 0, 255], 7: [0, 0, 0], 8: [65, 65, 65], 9: [128, 128, 128] };
+    for (const k in fx) T[k] = fx[k];
+    const hsv = (h, s, v) => { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; let r = 0, g = 0, b = 0; if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; } return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)]; };
+    const V = [1, .65, .5, .3, .15];
+    for (let i = 10; i <= 249; i++) { const n = i - 10, h = Math.floor(n / 10) * 15, k = n % 10; T[i] = hsv(h, (k % 2) ? .5 : 1, V[k >> 1]); }
+    [51, 91, 132, 173, 214, 255].forEach((g, j) => { T[250 + j] = [g, g, g]; });
+    T[0] = [0, 0, 0]; T[256] = [0, 0, 0]; return T;
+  })();
+  const aciRGB = i => (i >= 0 && i <= 255 && ACI[i]) || [0, 0, 0];
+
+  /* --- metin çözümü: sürüme göre UTF-8 ya da Windows-1254 --- */
+  function decode(bytes) {
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 20000)));
+    if (/^AutoCAD Binary DXF/.test(head)) throw new Error('Bu bir "ikili (binary) DXF". AutoCAD\'de DXF\'i ASCII olarak kaydedin (SAVEAS → DXF, "ASCII" seçeneği).');
+    const m = /\$ACADVER\s+1\s+(AC\d+)/.exec(head.replace(/\r/g, ''));
+    const v = m ? m[1] : 'AC1015', utf = v >= 'AC1021';
+    let enc = utf ? 'utf-8' : 'windows-1254';
+    const cp = /\$DWGCODEPAGE\s+3\s+(\S+)/.exec(head.replace(/\r/g, ''));
+    if (!utf && cp) { const c = cp[1].toLowerCase(); if (/1252|latin/.test(c)) enc = 'windows-1252'; else if (/1251/.test(c)) enc = 'windows-1251'; else if (/1250/.test(c)) enc = 'windows-1250'; }
+    let s; try { s = new TextDecoder(enc).decode(bytes); } catch (_) { s = new TextDecoder('latin1').decode(bytes); }
+    return { text: s, ver: v };
+  }
+  const uni = s => s.replace(/\\U\+([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  function mtextClean(s) {
+    s = uni(s).replace(/\\P/g, '\n').replace(/\\~/g, ' ').replace(/\{?\\[fFcCHhQqWwTtAaLlOoKk][^;{}]*;/g, '').replace(/\\[Ss]([^;^]*)[\^/#]([^;]*);/g, '$1/$2').replace(/\\\\/g, '\u0001').replace(/\\[{}]/g, m => m[1]).replace(/[{}]/g, '').replace(/\u0001/g, '\\');
+    return s.replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoO]/g, '').trim();
+  }
+  const tclean = s => uni(s).replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoO]/g, '').trim();
+
+  /* --- ham gruplar: [kod, değer] dizisi akışı --- */
+  function* groups(text) {
+    let i = 0; const n = text.length;
+    while (i < n) {
+      let e = text.indexOf('\n', i); if (e < 0) e = n; const a = text.slice(i, e).trim(); i = e + 1;
+      if (i > n) break;
+      let e2 = text.indexOf('\n', i); if (e2 < 0) e2 = n; const b = text.slice(i, e2).replace(/\r$/, ''); i = e2 + 1;
+      const c = parseInt(a, 10); if (isNaN(c)) continue;
+      yield [c, b];
+    }
+  }
+  const num = (c) => (c >= 10 && c <= 59) || (c >= 110 && c <= 149) || (c >= 210 && c <= 239) || (c >= 460 && c <= 469) || (c >= 1010 && c <= 1059);
+  const int = (c) => (c >= 60 && c <= 99) || (c >= 160 && c <= 179) || (c >= 270 && c <= 289) || (c >= 370 && c <= 389) || (c >= 400 && c <= 409) || (c >= 420 && c <= 429) || (c >= 440 && c <= 459) || (c >= 1060 && c <= 1071);
+
+  /* --- bölümleri nesnelere ayır --- */
+  async function parse(text, tick) {
+    const D = { layers: new Map(), blocks: new Map(), ents: [], ver: '', hdr: {} };
+    const it = groups(text); let sec = '', tbl = '', cur = null, blk = null, list = D.ents, lastVtxOwner = null, hv = '', cnt = 0;
+    const start = (type) => { cur = { t: type, g: [] }; };
+    const flush = () => {
+      if (!cur) return; const e = cur; cur = null;
+      if (sec === 'TABLES') { if (e.t === 'LAYER') { const o = obj(e); D.layers.set(o.s[2] || '0', { color: o.n[62] != null ? o.n[62] : 7, tc: o.n[420], flags: o.n[70] || 0 }); } return; }
+      if (sec === 'BLOCKS') {
+        if (e.t === 'BLOCK') { const o = obj(e); blk = { name: o.s[2] || o.s[3] || '', base: [o.n[10] || 0, o.n[20] || 0, o.n[30] || 0], ents: [] }; list = blk.ents; D.blocks.set(blk.name, blk); return; }
+        if (e.t === 'ENDBLK') { blk = null; list = D.ents; lastVtxOwner = null; return; }
+      }
+      if (sec === 'ENTITIES' || sec === 'BLOCKS') {
+        if (e.t === 'VERTEX') { if (lastVtxOwner) lastVtxOwner.v.push(obj(e)); return; }
+        if (e.t === 'SEQEND') { lastVtxOwner = null; return; }
+        if (e.t === 'ATTRIB' || e.t === 'ATTDEF') return;
+        const o = obj(e); o.t = e.t; if (e.t === 'POLYLINE') { o.v = []; lastVtxOwner = o; } list.push(o);
+      }
+    };
+    const obj = (e) => { const o = { t: e.t, n: {}, s: {}, m: {} }; if (e.t === 'LWPOLYLINE' || e.t === 'MESH') o._g = e.g;
+      for (const [c, v] of e.g) {
+        if (num(c)) { const x = parseFloat(v); (o.m[c] = o.m[c] || []).push(x); o.n[c] = x; }
+        else if (int(c)) { o.n[c] = parseInt(v, 10); (o.m[c] = o.m[c] || []).push(o.n[c]); }
+        else { if (o.s[c] === undefined) o.s[c] = v; else o.s[c] += (c === 1 || c === 3 ? v : ''); (o.m[c] = o.m[c] || []).push(v); }
+      } return o; };
+    for (const [c, v] of it) {
+      if ((++cnt & 262143) === 0 && tick) await tick();
+      if (sec === 'HEADER') { if (c === 9) { hv = v; continue; } if (hv) { if (!(hv in D.hdr)) D.hdr[hv] = v; hv = ''; continue; } }
+      if (c === 0) {
+        flush();
+        if (v === 'SECTION') { sec = '?'; continue; }
+        if (v === 'ENDSEC') { sec = ''; continue; }
+        if (v === 'EOF') break;
+        if (sec === '?') continue;
+        start(v); continue;
+      }
+      if (sec === '?' && c === 2) { sec = v; continue; }
+      if (cur) cur.g.push([c, v]);
+      else if (sec === 'HEADER' && c === 9) { /* sürüm vb. */ }
+    }
+    flush();
+    return D;
+  }
+
+  /* --- geometri yardımcıları --- */
+  const arbAxis = (nx, ny, nz) => { // OCS ekseni (Arbitrary Axis Algorithm)
+    let ax, ay, az;
+    if (Math.abs(nx) < 1 / 64 && Math.abs(ny) < 1 / 64) { const wy = [0, 1, 0]; ax = wy[1] * nz - wy[2] * ny; ay = wy[2] * nx - wy[0] * nz; az = wy[0] * ny - wy[1] * nx; }
+    else { const wz = [0, 0, 1]; ax = wz[1] * nz - wz[2] * ny; ay = wz[2] * nx - wz[0] * nz; az = wz[0] * ny - wz[1] * nx; }
+    let l = Math.hypot(ax, ay, az) || 1; ax /= l; ay /= l; az /= l;
+    const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax; l = Math.hypot(bx, by, bz) || 1;
+    return [[ax, ay, az], [bx / l, by / l, bz / l], [nx, ny, nz]];
+  };
+  const mk = () => ({ m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0] }); // 3x4 satır-düzeni
+  const I = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+  const mul = (A, B) => { const R = new Array(12); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) R[r * 4 + c] = A[r * 4] * B[c] + A[r * 4 + 1] * B[4 + c] + A[r * 4 + 2] * B[8 + c] + (c === 3 ? A[r * 4 + 3] : 0); return R; };
+  const ap = (M, p) => [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]];
+  const ocsM = (o) => { const nx = o.n[210] || 0, ny = o.n[220] || 0, nz = o.n[230] == null ? 1 : o.n[230]; if (nx === 0 && ny === 0 && nz === 1) return null; const l = Math.hypot(nx, ny, nz) || 1, A = arbAxis(nx / l, ny / l, nz / l); return [A[0][0], A[1][0], A[2][0], 0, A[0][1], A[1][1], A[2][1], 0, A[0][2], A[1][2], A[2][2], 0]; };
+  const segsFor = (r, a0, a1) => Math.max(8, Math.min(180, Math.ceil(Math.abs(a1 - a0) / (Math.PI / 36)))); // 5° adım
+  function arcPts(cx, cy, cz, r, a0, a1, M) {
+    const n = segsFor(r, a0, a1), P = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a), cz]); }
+    return M ? P.map(p => ap(M, p)) : P;
+  }
+  function bulgeArc(p, q, b) { // iki köşe arası kabarma -> ara noktalar (p ve q hariç)
+    const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy); if (d < 1e-12) return [];
+    const th = 4 * Math.atan(b), r = d / (2 * Math.sin(th / 2)), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, h = r * Math.cos(th / 2);
+    const cx = mx - h * dy / d, cy = my + h * dx / d; // merkez (sol/sağ b işaretine göre doğru çıkar)
+    const a0 = Math.atan2(p[1] - cy, p[0] - cx), n = Math.max(2, Math.ceil(Math.abs(th) / (Math.PI / 36))), out = [];
+    for (let i = 1; i < n; i++) { const a = a0 + th * i / n; out.push([cx + Math.abs(r) * Math.cos(a), cy + Math.abs(r) * Math.sin(a), p[2] + (q[2] - p[2]) * i / n]); }
+    return out;
+  }
+  function splinePts(o) {
+    const deg = o.n[71] || 3, K = o.m[40] || [], C = [], W = o.m[41] || [], cx = o.m[10] || [], cy = o.m[20] || [], cz = o.m[30] || [];
+    for (let i = 0; i < cx.length; i++) C.push([cx[i], cy[i] || 0, cz[i] || 0, W[i] || 1]);
+    const fx = o.m[11] || [], fy = o.m[21] || [], fz = o.m[31] || [];
+    if (C.length < deg + 1 || K.length !== C.length + deg + 1) { // bilgi yetersiz: varsa uyum noktaları, yoksa kontrol poligonu
+      if (fx.length > 1) return fx.map((x, i) => [x, fy[i] || 0, fz[i] || 0]);
+      return C.map(c => [c[0], c[1], c[2]]);
+    }
+    const t0 = K[deg], t1 = K[K.length - deg - 1], N = Math.min(600, Math.max(24, C.length * 12)), P = [];
+    for (let s = 0; s <= N; s++) {
+      const t = s === N ? t1 : t0 + (t1 - t0) * s / N; let k = deg; while (k < C.length - 1 && t >= K[k + 1]) k++;
+      const d = []; for (let j = 0; j <= deg; j++) { const c = C[k - deg + j]; d.push([c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]]); }
+      for (let r = 1; r <= deg; r++) for (let j = deg; j >= r; j--) { const i = k - deg + j, den = K[i + deg - r + 1] - K[i]; const a = den ? (t - K[i]) / den : 0; for (let q = 0; q < 4; q++) d[j][q] = (1 - a) * d[j - 1][q] + a * d[j][q]; }
+      const w = d[deg][3] || 1; P.push([d[deg][0] / w, d[deg][1] / w, d[deg][2] / w]);
+    }
+    return P;
+  }
+  function ellipsePts(o) {
+    const c = [o.n[10] || 0, o.n[20] || 0, o.n[30] || 0], mj = [o.n[11] || 0, o.n[21] || 0, o.n[31] || 0], ratio = o.n[40] || 1, a0 = o.n[41] == null ? 0 : o.n[41], a1 = o.n[42] == null ? 2 * Math.PI : o.n[42];
+    const nx = o.n[210] || 0, ny = o.n[220] || 0, nz = o.n[230] == null ? 1 : o.n[230]; // küçük eksen = N x mj * oran
+    const mn = [(ny * mj[2] - nz * mj[1]) * ratio, (nz * mj[0] - nx * mj[2]) * ratio, (nx * mj[1] - ny * mj[0]) * ratio];
+    let e = a1; if (e <= a0) e += 2 * Math.PI; const n = Math.max(24, Math.min(240, Math.ceil((e - a0) / (Math.PI / 36)))), P = [];
+    for (let i = 0; i <= n; i++) { const a = a0 + (e - a0) * i / n, ca = Math.cos(a), sa = Math.sin(a); P.push([c[0] + mj[0] * ca + mn[0] * sa, c[1] + mj[1] * ca + mn[1] * sa, c[2] + mj[2] * ca + mn[2] * sa]); }
+    return P;
+  }
+
+  /* --- ana dönüştürücü: DXF metni -> Rhino File3dm --- */
+  function build(Rh, D, opt) {
+    opt = opt || {};
+    const doc = new Rh.File3dm(), objs = doc.objects, lays = doc.layers;
+    try { const U = Rh.UnitSystem, iu = parseInt(D.hdr['$INSUNITS'], 10), mp = { 1: U.Inches, 2: U.Feet, 4: U.Millimeters, 5: U.Centimeters, 6: U.Meters, 7: U.Kilometers, 10: U.Yards }; doc.settings.modelUnitSystem = mp[iu] || U.Meters; } catch (_) {}
+    const stat = { n: 0, by: {}, skip: {} }, layIdx = new Map();
+    const note = (k) => { stat.by[k] = (stat.by[k] || 0) + 1; stat.n++; };
+    const skip = (k) => { stat.skip[k] = (stat.skip[k] || 0) + 1; };
+    const layerOf = (name) => {
+      name = name || '0'; if (layIdx.has(name)) return layIdx.get(name);
+      const L = new Rh.Layer(), info = D.layers.get(name) || { color: 7, flags: 0 };
+      L.name = name.replace(/[\x00-\x1f]/g, '_'); const ci = Math.abs(info.color); let rgb = aciRGB(ci); if (info.tc != null && info.tc > 0) rgb = [(info.tc >> 16) & 255, (info.tc >> 8) & 255, info.tc & 255];
+      L.color = { r: rgb[0], g: rgb[1], b: rgb[2], a: 255 };
+      if (info.color < 0 || (info.flags & 1)) L.visible = false;
+      lays.add(L); let idx = -1; try { idx = lays.count - 1; } catch (_) {}
+      layIdx.set(name, idx); return idx;
+    };
+    const attrs = (e, ctx) => {
+      const A = new Rh.ObjectAttributes();
+      let ln = e.s[8] || '0'; if (ctx.layer && ln === '0') ln = ctx.layer; // 0 katmanı: blok katmanını al
+      A.layerIndex = layerOf(ln);
+      let ci = e.n[62], tc = e.n[420];
+      if (ci === 0 && ctx.color) { ci = ctx.color.ci; tc = ctx.color.tc; }
+      if (tc != null && tc > 0) { A.colorSource = Rh.ObjectColorSource.ColorFromObject; A.objectColor = { r: (tc >> 16) & 255, g: (tc >> 8) & 255, b: tc & 255, a: 255 }; }
+      else if (ci != null && ci > 0 && ci < 256) { const c = aciRGB(ci); A.colorSource = Rh.ObjectColorSource.ColorFromObject; A.objectColor = { r: c[0], g: c[1], b: c[2], a: 255 }; }
+      return A;
+    };
+    const P3 = (p) => ({ X: p[0], Y: p[1], Z: p[2] });
+    const addPoly = (P, closed, A) => { if (P.length < 2) return false; const pl = new Rh.Polyline(P.length + (closed ? 1 : 0)); for (const p of P) pl.add(p[0], p[1], p[2]); if (closed) pl.add(P[0][0], P[0][1], P[0][2]); objs.addPolyline(pl, A); try { pl.delete(); } catch (_) {} return true; };
+    const pend = []; let morg = null;
+    const addMeshTris = (verts, faces, A) => { if (!verts.length || !faces.length) return false; if (!morg) morg = [Math.round(verts[0][0] / 1000) * 1000, Math.round(verts[0][1] / 1000) * 1000, Math.round(verts[0][2] / 1000) * 1000]; const m = new Rh.Mesh(); for (const v of verts) m.vertices.add(v[0] - morg[0], v[1] - morg[1], v[2] - morg[2]); for (const f of faces) { if (f.length === 3) m.faces.addFace(f[0], f[1], f[2]); else if (f.length === 4) m.faces.addFace(f[0], f[1], f[2], f[3]); } pend.push([m, A]); return true; };
+    const finish = () => { if (!pend.length || !morg) return; const idx = doc.instanceDefinitions.add('DXF yüzeyleri', 'DXF dosyasından aktarıldı (yerel koordinat + yerleştirme)', '', '', { X: 0, Y: 0, Z: 0 }, pend.map(q => q[0]), pend.map(q => q[1])); const bl = new Rh.Layer(); bl.name = 'DXF yüzeyler'; bl.color = { r: 120, g: 120, b: 120, a: 255 }; lays.add(bl); const A0 = new Rh.ObjectAttributes(); A0.layerIndex = lays.count - 1; objs.addInstanceObject(idx, { M00: 1, M01: 0, M02: 0, M03: morg[0], M10: 0, M11: 1, M12: 0, M13: morg[1], M20: 0, M21: 0, M22: 1, M23: morg[2], M30: 0, M31: 0, M32: 0, M33: 1 }, A0); for (const q of pend) { try { q[0].delete(); } catch (_) {} } pend.length = 0; };
+    const depthMax = 6;
+    function emit(e, M, ctx, depth) {
+      if (opt.cancel && opt.cancel()) return;
+      if (depth === 0 && e.n[67] === 1) return;                          // kağıt alanı (layout) nesneleri: model alanıyla çift olmasın
+      const T = (p) => (M ? ap(M, p) : p), t = e.t, ocs = ocsM(e), A = () => attrs(e, ctx);
+      try {
+        switch (t) {
+          case 'POINT': { const p = T(ocs ? ap(ocs, [e.n[10], e.n[20], e.n[30] || 0]) : [e.n[10], e.n[20], e.n[30] || 0]); objs.addPoint(P3(p), A()); note('Nokta'); break; }
+          case 'LINE': { const a = T([e.n[10], e.n[20], e.n[30] || 0]), b = T([e.n[11], e.n[21], e.n[31] || 0]); objs.addLine(P3(a), P3(b), A()); note('Çizgi'); break; }
+          case 'CIRCLE': { const c = [e.n[10], e.n[20], e.n[30] || 0], r = e.n[40]; const P = arcPts(c[0], c[1], c[2], r, 0, 2 * Math.PI, ocs).map(T); P[P.length - 1] = P[0]; if (addPoly(P, false, A())) note('Daire'); break; }
+          case 'ARC': { let a0 = (e.n[50] || 0) * Math.PI / 180, a1 = (e.n[51] == null ? 360 : e.n[51]) * Math.PI / 180; if (a1 <= a0) a1 += 2 * Math.PI; const P = arcPts(e.n[10], e.n[20], e.n[30] || 0, e.n[40], a0, a1, ocs).map(T); if (addPoly(P, false, A())) note('Yay'); break; }
+          case 'ELLIPSE': { if (addPoly(ellipsePts(e).map(T), false, A())) note('Elips'); break; }
+          case 'SPLINE': { const P = splinePts(e).map(T); if (addPoly(P, (e.n[70] & 1) === 1 && false, A())) note('Eğri (spline)'); break; }
+          case 'LWPOLYLINE': {
+            const xs = e.m[10] || [], ys = e.m[20] || [], bs = e.m[42] || [], z = e.n[38] || 0, cl = (e.n[70] & 1) === 1;
+            // bulge değerleri her köşeyle eşleşsin: 42 yalnız varsa yazılır -> köşe sırası için ham gruplardan çıkar
+            const bl = new Array(xs.length).fill(0); { let vi = -1; for (const g of e._g || []) { if (g[0] === 10) vi++; else if (g[0] === 42 && vi >= 0) bl[vi] = parseFloat(g[1]); } }
+            const pts = xs.map((x, i) => [x, ys[i], z]); const P = [];
+            for (let i = 0; i < pts.length; i++) { P.push(pts[i]); const j = (i + 1) % pts.length; if ((i < pts.length - 1 || cl) && bl[i]) P.push(...bulgeArc(pts[i], pts[j], bl[i])); }
+            if (addPoly((ocs ? P.map(p => ap(ocs, p)) : P).map(T), cl, A())) note('Polyline'); break; }
+          case 'POLYLINE': {
+            const fl = e.n[70] || 0, vs = e.v || [];
+            if (fl & 64) { // çokyüzlü ağ (polyface)
+              const vt = [], fc = []; for (const v of vs) { const f = v.n[70] || 0; if (f & 128 && !(f & 64)) fc.push([v.n[71], v.n[72], v.n[73], v.n[74]].filter(x => x != null && x !== 0).map(x => Math.abs(x) - 1)); else if (f & 64) vt.push(T([v.n[10], v.n[20], v.n[30] || 0])); }
+              if (addMeshTris(vt, fc.filter(f => f.length >= 3 && f.every(i => i >= 0 && i < vt.length)), A())) note('Mesh'); break;
+            }
+            if (fl & 16) { // M×N ağ
+              const mN = e.n[71] || 0, nN = e.n[72] || 0, vt = vs.map(v => T([v.n[10], v.n[20], v.n[30] || 0])), fc = [];
+              if (mN * nN === vt.length) { const cm = (fl & 1) !== 0, cn = (fl & 32) !== 0; for (let i = 0; i < (cm ? mN : mN - 1); i++) for (let j = 0; j < (cn ? nN : nN - 1); j++) { const i1 = (i + 1) % mN, j1 = (j + 1) % nN; fc.push([i * nN + j, i1 * nN + j, i1 * nN + j1, j1 + i * nN]); } }
+              if (addMeshTris(vt, fc, A())) note('Mesh'); break;
+            }
+            const cl = (fl & 1) === 1, is3 = (fl & 8) !== 0 || (fl & 32) === 0 && false; const P = [], z0 = e.n[30] || 0;
+            for (let i = 0; i < vs.length; i++) { const v = vs[i]; if ((v.n[70] || 0) & 16 && !((v.n[70] || 0) & 32)) { /* spline çerçeve noktası */ }
+              const p = [v.n[10], v.n[20], (v.n[30] != null ? v.n[30] : z0)]; P.push(p); const nx = vs[(i + 1) % vs.length]; if (v.n[42] && (i < vs.length - 1 || cl) && !is3) P.push(...bulgeArc(p, [nx.n[10], nx.n[20], (nx.n[30] != null ? nx.n[30] : z0)], v.n[42])); }
+            if (addPoly((ocs && !is3 ? P.map(p => ap(ocs, p)) : P).map(T), cl, A())) note(is3 ? '3B Polyline' : 'Polyline'); break; }
+          case '3DFACE': { const q = [[10, 20, 30], [11, 21, 31], [12, 22, 32], [13, 23, 33]].map(c => T([e.n[c[0]] || 0, e.n[c[1]] || 0, e.n[c[2]] || 0])); const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; const f = same(q[2], q[3]) ? [0, 1, 2] : [0, 1, 2, 3]; if (addMeshTris(q.slice(0, f.length === 3 ? 3 : 4), [f], A())) note('3B yüzey'); break; }
+          case 'SOLID': case 'TRACE': { const q = [[10, 20, 30], [11, 21, 31], [12, 22, 32], [13, 23, 33]].map(c => T(ocs ? ap(ocs, [e.n[c[0]] || 0, e.n[c[1]] || 0, e.n[c[2]] || 0]) : [e.n[c[0]] || 0, e.n[c[1]] || 0, e.n[c[2]] || 0])); if (addMeshTris([q[0], q[1], q[3], q[2]], [[0, 1, 2, 3]], A())) note('Dolgu yüzey'); break; }
+          case 'MESH': { // DXF 2010 MESH: köşeler (10,20,30 tekrarlı) ve yüz listesi (90/93 + 90 …)
+            const vx = e.m[10] || [], vy = e.m[20] || [], vz = e.m[30] || [], vt = vx.map((x, i) => T([x, vy[i], vz[i]])), fc = []; const L = e._g || []; let st = 0, i = 0;
+            // yüz verisi: 93 = yüz listesi boyutu, ardından her yüz için "90 köşe sayısı" + "90 indeks" ...
+            const g90 = []; let inF = false, remain = 0; for (const g of L) { if (g[0] === 93) { inF = true; remain = parseInt(g[1], 10); g90.length = 0; continue; } if (inF && g[0] === 90) g90.push(parseInt(g[1], 10)); else if (inF && g[0] !== 90) { inF = false; } }
+            for (let k = 0; k < g90.length;) { const c = g90[k++]; const f = g90.slice(k, k + c); k += c; if (f.length >= 3 && f.length <= 4) fc.push(f); else if (f.length > 4) for (let q = 1; q < f.length - 1; q++) fc.push([f[0], f[q], f[q + 1]]); }
+            if (addMeshTris(vt, fc.filter(f => f.every(i => i >= 0 && i < vt.length)), A())) note('Mesh'); break; }
+          case 'TEXT': case 'MTEXT': case 'ATTRIB': { const al = t === 'TEXT' && ((e.n[72] || 0) || (e.n[73] || 0)) && e.n[11] != null, p0 = al ? [e.n[11], e.n[21], e.n[31] || 0] : [e.n[10], e.n[20], e.n[30] || 0], p = T(ocs && t === 'TEXT' ? ap(ocs, p0) : p0), tx = t === 'MTEXT' ? mtextClean(e.s[3] ? (e.m[3] || []).join('') + (e.s[1] || '') : (e.s[1] || '')) : tclean(e.s[1] || ''); if (tx) { objs.addTextDot(tx.replace(/\s*\n\s*/g, ' / ').slice(0, 160), P3(p), A()); note('Yazı'); } break; }
+          case 'INSERT': {
+            const b = D.blocks.get(e.s[2]); if (!b) { skip('Blok (tanımsız)'); break; } if (depth >= depthMax) { skip('Blok (çok iç içe)'); break; }
+            const sx = e.n[41] == null ? 1 : e.n[41], sy = e.n[42] == null ? 1 : e.n[42], sz = e.n[43] == null ? 1 : e.n[43], rot = (e.n[50] || 0) * Math.PI / 180, cs = Math.cos(rot), sn = Math.sin(rot);
+            const cols = Math.max(1, e.n[70] || 1), rows = Math.max(1, e.n[71] || 1), dc = e.n[44] || 0, dr = e.n[45] || 0; if (cols * rows > 5000) { skip('Blok dizisi (çok büyük)'); break; }
+            const oc = ocsM(e), ctx2 = { layer: (e.s[8] && e.s[8] !== '0') ? e.s[8] : ctx.layer, color: (e.n[62] != null && e.n[62] > 0 && e.n[62] < 256) ? { ci: e.n[62], tc: e.n[420] } : ctx.color };
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+              // nokta' = Oc( R·S·(p - base) + ins + dizi )
+              let Lm = [sx * cs, -sy * sn, 0, 0, sx * sn, sy * cs, 0, 0, 0, 0, sz, 0];
+              const ox = (e.n[10] || 0) + c * dc * cs - r * dr * sn, oy = (e.n[20] || 0) + c * dc * sn + r * dr * cs, oz = e.n[30] || 0;
+              Lm = mul([1, 0, 0, ox, 0, 1, 0, oy, 0, 0, 1, oz], mul(Lm, [1, 0, 0, -b.base[0], 0, 1, 0, -b.base[1], 0, 0, 1, -b.base[2]]));
+              if (oc) Lm = mul(oc, Lm); if (M) Lm = mul(M, Lm);
+              for (const be of b.ents) emit(be, Lm, ctx2, depth + 1);
+            } break; }
+          case 'DIMENSION': { const b = D.blocks.get(e.s[2]); if (b && depth < depthMax) { for (const be of b.ents) emit(be, M, { layer: e.s[8], color: ctx.color }, depth + 1); } else skip('Ölçü (geometrisi yok)'); break; }
+          case '3DSOLID': case 'BODY': case 'REGION': case 'SURFACE': case 'LOFTEDSURFACE': case 'EXTRUDEDSURFACE': case 'REVOLVEDSURFACE': case 'SWEPTSURFACE': case 'NURBSURFACE': skip('Katı / yüzey modeli (3DSOLID)'); break;
+          case 'HATCH': case 'LEADER': case 'MLEADER': case 'MLINE': case 'IMAGE': case 'WIPEOUT': case 'OLE2FRAME': case 'ATTDEF': case 'VIEWPORT': case 'XLINE': case 'RAY': case 'UNDERLAY': case 'PDFUNDERLAY': case 'ACAD_PROXY_ENTITY': case 'TOLERANCE': case 'SHAPE': skip(t); break;
+          default: skip(t);
+        }
+      } catch (err) { skip(t + ' (hata)'); stat.err = stat.err || {}; stat.err[t] = String(err && err.message || err).slice(0, 160); }
+    }
+    return { doc, emit: (e) => emit(e, null, {}, 0), stat, layerOf, finish };
+  }
+  return { parse, decode, build, aciRGB };
+})();
+
+/* DXF dosyasını okuyup Rhino belgesine çevirir; istenirse .hc3dm ve/veya .3dm baytlarını döndürür */
+async function hcDxfConvert(u8, want, prog, keepRes) {
+  const say = t => { try { prog && prog(t); } catch (_) {} };
+  say('DXF okunuyor…'); await nextFrame();
+  const dec = HcDxf.decode(u8);
+  say('Çizim çözülüyor…'); await nextFrame();
+  const D = await HcDxf.parse(dec.text, async () => { say('Çizim çözülüyor…'); await nextFrame(); });
+  dec.text = '';
+  if (!D.ents.length) throw new Error('DXF içinde çizim nesnesi bulunamadı.');
+  say('Rhino motoru hazırlanıyor…'); await nextFrame();
+  const Rh = await getRhino();
+  const B = HcDxf.build(Rh, D, {});
+  let k = 0;
+  for (const e of D.ents) { B.emit(e); if ((++k & 2047) === 0) { say('Nesneler hazırlanıyor… ' + k + ' / ' + D.ents.length); await nextFrame(); } }
+  B.finish();
+  if (!B.stat.n) { try { B.doc.delete(); } catch (_) {} const sk = Object.keys(B.stat.skip).join(', '); throw new Error('Dönüştürülebilen nesne bulunamadı' + (sk ? ' (atlanan: ' + sk + ')' : '') + '.'); }
+  let rh = null, hc = null, res = null;
+  if (want.rh) rh = B.doc.toByteArray();
+  if (want.hc) {
+    say('Hafif dosya hazırlanıyor…'); await nextFrame();
+    res = Loader3dm.parse3dm(Rh, null, { doc: B.doc });
+    hc = await HcPack.toFile(res); if (!keepRes) res = null;
+  }
+  try { B.doc.delete(); } catch (_) {}
+  return { hc, rh, stat: B.stat, ver: dec.ver, res };
+}
+const hcSz = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function dxfSummary(st) {
+  let s = '<b>' + st.n.toLocaleString('tr-TR') + '</b> nesne: ' + Object.keys(st.by).map(k => st.by[k].toLocaleString('tr-TR') + ' ' + k).join(', ') + '.';
+  const sk = Object.keys(st.skip);
+  if (sk.length) s += '<br>⚠ <b>Dönüştürülemeyen:</b> ' + sk.map(k => st.skip[k] + ' ' + esc(k)).join(', ') + '. (Katı/3DSOLID nesneler için AutoCAD’de önce mesh’e çevirip öyle DXF’e kaydedin.)';
+  return s;
+}
+
+/* HcExp: HC3DM (.hc3dm / açık model) -> Rhino .3dm ve DXF. Kendi kodumuz; orijinal dosyaya dokunmaz. */
+const HcExp = (function () {
+  'use strict';
+  const TRMAP = { 'Ç': 0xC7, 'ç': 0xE7, 'Ğ': 0xD0, 'ğ': 0xF0, 'İ': 0xDD, 'ı': 0xFD, 'Ö': 0xD6, 'ö': 0xF6, 'Ş': 0xDE, 'ş': 0xFE, 'Ü': 0xDC, 'ü': 0xFC, '€': 0x80 };
+  const RES6 = 'ÐÝÞðýþ';
+  function enc1254(s) {
+    if (!/[^\x00-\x7f]/.test(s)) return new TextEncoder().encode(s);
+    const o = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i), ch = s[i]; o[i] = c < 128 ? c : (TRMAP[ch] !== undefined ? TRMAP[ch] : (c >= 0xA0 && c <= 0xFF && RES6.indexOf(ch) < 0 ? c : 63)); }
+    return o;
+  }
+  const nap = () => new Promise(r => setTimeout(r, 0));
+  const safe = s => String(s == null ? '' : s).replace(/[<>\/\\":;?*|=`,\x00-\x1f]/g, '_').trim();
+  function layerNames(res) {
+    const seen = new Map();
+    return (res.layers || []).map((l, i) => {
+      let n = safe(l.name) || ('Katman ' + i); const k = n.toLowerCase(), c = seen.get(k) || 0; seen.set(k, c + 1);
+      return c ? n + '_' + (c + 1) : n;
+    });
+  }
+  let ACIT = null; const ACIC = new Map();
+  function aciNear(rgb) {
+    const r = rgb[0] | 0, g = rgb[1] | 0, b = rgb[2] | 0;
+    if ((r > 238 && g > 238 && b > 238) || (r < 24 && g < 24 && b < 24)) return 7;
+    const key = (r << 16) | (g << 8) | b; let v = ACIC.get(key); if (v) return v;
+    if (!ACIT) { ACIT = []; for (let i = 1; i <= 255; i++) { if (i === 7) continue; const c = HcDxf.aciRGB(i); ACIT.push([i, c[0], c[1], c[2]]); } }
+    let best = 7, bd = 1e18;
+    for (const t of ACIT) { const d = (t[1] - r) * (t[1] - r) * 2 + (t[2] - g) * (t[2] - g) * 4 + (t[3] - b) * (t[3] - b) * 3; if (d < bd) { bd = d; best = t[0]; } }
+    ACIC.set(key, best); return best;
+  }
+  const sameRGB = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+
+  /* mesh parçaları: [{layer, color, obj, name, g, v0, vn, i0, in}] */
+  function pieces(res) {
+    const out = [], nm = (res.objs && res.objs.name) || [];
+    for (const g of res.groups || []) {
+      const R = g.objRuns && g.objRuns.length >= 5 ? g.objRuns : null;
+      if (!R) { out.push({ layer: g.layer, color: g.color, obj: -1, name: '', g, v0: 0, vn: g.positions.length / 3, i0: 0, n: g.indices.length }); continue; }
+      for (let k = 0; k + 4 < R.length; k += 5) out.push({ layer: g.layer, color: g.color, obj: R[k], name: nm[R[k]] || '', g, v0: R[k + 1], vn: R[k + 2], i0: R[k + 3], n: R[k + 4] });
+    }
+    return out;
+  }
+  /* sürekli çizgi dizilerini (polyline) yeniden kur: [{layer, pts:[x,y,z,...] dünya}] */
+  function polylines(res) {
+    const S = res.snap, o = res.origin, out = [];
+    if (!S || !S.segs || !S.segs.length) {
+      for (const L of res.lines || []) { const p = L.positions; for (let i = 0; i + 5 < p.length; i += 6) out.push({ layer: L.layer, pts: [p[i] + o[0], p[i + 1] + o[1], p[i + 2] + o[2], p[i + 3] + o[0], p[i + 4] + o[1], p[i + 5] + o[2]] }); }
+      return out;
+    }
+    const s = S.segs, n = s.length / 6, SL = S.segLayer, SC = S.segCurve; let cur = null, lc = -2, ll = -2;
+    for (let i = 0; i < n; i++) {
+      const b = i * 6, c = SC ? SC[i] : -1, l = SL ? SL[i] : 0;
+      const cont = cur && c === lc && c >= 0 && l === ll && Math.abs(cur.pts[cur.pts.length - 3] - (s[b] + o[0])) < 1e-6 && Math.abs(cur.pts[cur.pts.length - 2] - (s[b + 1] + o[1])) < 1e-6 && Math.abs(cur.pts[cur.pts.length - 1] - (s[b + 2] + o[2])) < 1e-6;
+      if (cont) cur.pts.push(s[b + 3] + o[0], s[b + 4] + o[1], s[b + 5] + o[2]);
+      else { cur = { layer: l, pts: [s[b] + o[0], s[b + 1] + o[1], s[b + 2] + o[2], s[b + 3] + o[0], s[b + 4] + o[1], s[b + 5] + o[2]] }; out.push(cur); }
+      lc = c; ll = l;
+    }
+    return out;
+  }
+  function labelsAndPoints(res) {
+    const S = res.snap, o = res.origin, labs = [], pts = [];
+    if (!S) return { labs, pts };
+    const key = (x, y, z) => x.toFixed(3) + '|' + y.toFixed(3) + '|' + z.toFixed(3), seen = new Set();
+    for (const l of S.labels || []) { const p = [l.p[0] + o[0], l.p[1] + o[1], l.p[2] + o[2]]; seen.add(key(p[0], p[1], p[2])); labs.push({ p, text: String(l.text || '').replace(/\s*[\r\n]+\s*/g, ' / '), layer: l.layer, h: l.h, ax: l.ax }); }
+    const P = S.pts, K = S.kind, L = S.layer;
+    for (let i = 0; i < K.length; i++) if (K[i] === 4) { const x = P[i * 3] + o[0], y = P[i * 3 + 1] + o[1], z = P[i * 3 + 2] + o[2]; if (!seen.has(key(x, y, z))) pts.push({ p: [x, y, z], layer: L ? L[i] : 0 }); }
+    return { labs, pts };
+  }
+  function stats(res) {
+    const ps = pieces(res); let tris = 0; for (const p of ps) tris += p.n / 3;
+    const pl = polylines(res), lp = labelsAndPoints(res);
+    return { meshes: ps.length, tris, lines: pl.length, points: lp.pts.length, texts: lp.labs.length };
+  }
+
+  /* ---------- Rhino .3dm ---------- */
+  async function to3dm(Rh, res, prog) {
+    prog = prog || (() => {});
+    const o = res.origin, doc = new Rh.File3dm(), objs = doc.objects, lays = doc.layers, names = layerNames(res);
+    const L = res.layers || [];
+    for (let i = 0; i < L.length; i++) { const ly = new Rh.Layer(); ly.name = names[i]; const c = L[i].color || [128, 128, 128]; ly.color = { r: c[0], g: c[1], b: c[2], a: 255 }; if (L[i].visible === false) ly.visible = false; lays.add(ly); }
+    if (!L.length) { const ly = new Rh.Layer(); ly.name = 'Varsayılan'; ly.color = { r: 128, g: 128, b: 128, a: 255 }; lays.add(ly); }
+    const nL = Math.max(1, L.length), lyr = i => (i >= 0 && i < nL ? i : 0);
+    const lcol = i => (L[i] && L[i].color) || [128, 128, 128];
+    const ob = Rh.ObjectColorSource.ColorFromObject;
+    const att = (layer, rgb, name) => { const A = new Rh.ObjectAttributes(); A.layerIndex = lyr(layer); if (rgb && !sameRGB(rgb, lcol(layer))) { A.colorSource = ob; A.objectColor = { r: rgb[0], g: rgb[1], b: rgb[2], a: 255 }; } if (name) A.name = String(name).slice(0, 200); return A; };
+    const st = { meshes: 0, tris: 0, lines: 0, points: 0, texts: 0 };
+    // yüzeyler: tek blok (içinde yerel koordinat) + dünya koordinatına double ötelemeli tek yerleştirme -> UTM'de bile hassas
+    const geoms = [], atts = [], ps = pieces(res);
+    for (let k = 0; k < ps.length; k++) {
+      const p = ps[k], g = p.g, P = g.positions, I = g.indices;
+      if (p.n < 3 || p.vn < 3) continue;
+      const m = new Rh.Mesh(), vs = m.vertices, fs = m.faces;
+      for (let v = p.v0; v < p.v0 + p.vn; v++) vs.add(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]);
+      for (let i = p.i0; i + 2 < p.i0 + p.n; i += 3) fs.addFace(I[i] - p.v0, I[i + 1] - p.v0, I[i + 2] - p.v0);
+      geoms.push(m); atts.push(att(p.layer, p.color, p.name)); st.meshes++; st.tris += p.n / 3;
+      if (k % 300 === 299) { prog('Yüzeyler hazırlanıyor… %' + Math.round(k / ps.length * 100)); await nap(); }
+    }
+    if (geoms.length) {
+      prog('Yüzeyler birleştiriliyor…'); await nap();
+      const idx = doc.instanceDefinitions.add('HC3DM modeli', 'HC3DM dosyasından aktarıldı (yerel koordinat + yerleştirme)', '', '', { X: 0, Y: 0, Z: 0 }, geoms, atts);
+      const bl = new Rh.Layer(); bl.name = 'HC3DM yüzeyler'; bl.color = { r: 120, g: 120, b: 120, a: 255 }; lays.add(bl);
+      const A0 = new Rh.ObjectAttributes(); A0.layerIndex = lays.count - 1;
+      objs.addInstanceObject(idx, { M00: 1, M01: 0, M02: 0, M03: o[0], M10: 0, M11: 1, M12: 0, M13: o[1], M20: 0, M21: 0, M22: 1, M23: o[2], M30: 0, M31: 0, M32: 0, M33: 1 }, A0);
+    }
+    prog('Çizgiler yazılıyor…'); await nap();
+    const pl = polylines(res);
+    for (let k = 0; k < pl.length; k++) {
+      const q = pl[k].pts, n = q.length / 3, A = att(pl[k].layer, null);
+      if (n === 2) objs.addLine({ X: q[0], Y: q[1], Z: q[2] }, { X: q[3], Y: q[4], Z: q[5] }, A);
+      else { const P = new Rh.Polyline(n); for (let i = 0; i < n; i++) P.add(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]); objs.addPolyline(P, A); }
+      st.lines++;
+      if (k % 2000 === 1999) await nap();
+    }
+    const lp = labelsAndPoints(res);
+    for (const p of lp.pts) { objs.addPoint({ X: p.p[0], Y: p.p[1], Z: p.p[2] }, att(p.layer, null)); st.points++; }
+    for (const t of lp.labs) { if (!t.text) continue; objs.addTextDot(t.text.slice(0, 160), { X: t.p[0], Y: t.p[1], Z: t.p[2] }, att(t.layer, null)); st.texts++; }
+    prog('Dosya yazılıyor…'); await nap();
+    const bytes = doc.toByteArray(); doc.delete && doc.delete();
+    return { bytes, stat: st };
+  }
+
+  /* ---------- DXF (R12 biçimi: her AutoCAD/BricsCAD/FreeCAD/LibreCAD sürümü açar; Türkçe karakterler ANSI 1254) ---------- */
+  async function toDxf(res, prog) {
+    prog = prog || (() => {});
+    const o = res.origin, L = res.layers || [], names = layerNames(res), parts = []; let buf = [], size = 0;
+    const f = v => { const s = v.toFixed(4); return s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\.$/, '') : s; };
+    const flush = () => { if (buf.length) { parts.push(enc1254(buf.join(''))); buf = []; size = 0; } };
+    const w = s => { buf.push(s); size += s.length; if (size > 3000000) flush(); };
+    const lname = i => (i >= 0 && i < names.length ? names[i] : '0');
+    const lcol = i => (L[i] && L[i].color) || [128, 128, 128];
+    w('0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$DWGCODEPAGE\n3\nANSI_1254\n0\nENDSEC\n');
+    w('0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n');
+    w('0\nTABLE\n2\nLAYER\n70\n' + (names.length + 1) + '\n0\nLAYER\n2\n0\n70\n0\n62\n7\n6\nCONTINUOUS\n');
+    for (let i = 0; i < names.length; i++) { if (names[i] === '0') continue; const c = aciNear(lcol(i)); w('0\nLAYER\n2\n' + names[i] + '\n70\n0\n62\n' + (L[i].visible === false ? -c : c) + '\n6\nCONTINUOUS\n'); }
+    w('0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n');
+    const st = { meshes: 0, tris: 0, lines: 0, points: 0, texts: 0 };
+    const ps = pieces(res);
+    for (let k = 0; k < ps.length; k++) {
+      const p = ps[k], g = p.g, P = g.positions, I = g.indices, ly = lname(p.layer), ca = aciNear(p.color || lcol(p.layer)), cl = aciNear(lcol(p.layer));
+      const head = '0\n3DFACE\n8\n' + ly + '\n' + (ca !== cl ? '62\n' + ca + '\n' : '');
+      for (let i = p.i0; i + 2 < p.i0 + p.n; i += 3) {
+        const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
+        const x3 = f(P[c] + o[0]), y3 = f(P[c + 1] + o[1]), z3 = f(P[c + 2] + o[2]);
+        w(head + '10\n' + f(P[a] + o[0]) + '\n20\n' + f(P[a + 1] + o[1]) + '\n30\n' + f(P[a + 2] + o[2]) + '\n11\n' + f(P[b] + o[0]) + '\n21\n' + f(P[b + 1] + o[1]) + '\n31\n' + f(P[b + 2] + o[2]) + '\n12\n' + x3 + '\n22\n' + y3 + '\n32\n' + z3 + '\n13\n' + x3 + '\n23\n' + y3 + '\n33\n' + z3 + '\n');
+        st.tris++;
+      }
+      st.meshes++;
+      if (k % 200 === 199) { prog('Yüzeyler yazılıyor… %' + Math.round(k / ps.length * 100)); await nap(); }
+    }
+    prog('Çizgiler yazılıyor…'); await nap();
+    const pl = polylines(res);
+    for (let k = 0; k < pl.length; k++) {
+      const q = pl[k].pts, n = q.length / 3, ly = lname(pl[k].layer);
+      if (n === 2) w('0\nLINE\n8\n' + ly + '\n10\n' + f(q[0]) + '\n20\n' + f(q[1]) + '\n30\n' + f(q[2]) + '\n11\n' + f(q[3]) + '\n21\n' + f(q[4]) + '\n31\n' + f(q[5]) + '\n');
+      else {
+        w('0\nPOLYLINE\n8\n' + ly + '\n66\n1\n10\n0\n20\n0\n30\n0\n70\n8\n');
+        for (let i = 0; i < n; i++) w('0\nVERTEX\n8\n' + ly + '\n10\n' + f(q[i * 3]) + '\n20\n' + f(q[i * 3 + 1]) + '\n30\n' + f(q[i * 3 + 2]) + '\n70\n32\n');
+        w('0\nSEQEND\n8\n' + ly + '\n');
+      }
+      st.lines++; if (k % 3000 === 2999) await nap();
+    }
+    const lp = labelsAndPoints(res), sz = res.size || [100, 100, 100], dh = Math.max(0.02, Math.max(sz[0], sz[1], 1) / 500);
+    for (const p of lp.pts) { w('0\nPOINT\n8\n' + lname(p.layer) + '\n10\n' + f(p.p[0]) + '\n20\n' + f(p.p[1]) + '\n30\n' + f(p.p[2]) + '\n'); st.points++; }
+    for (const t of lp.labs) {
+      if (!t.text) continue;
+      const h = t.h && isFinite(t.h) && t.h > 0 ? t.h : dh, rot = t.ax && (t.ax[0] || t.ax[1]) ? Math.atan2(t.ax[1], t.ax[0]) * 180 / Math.PI : 0;
+      w('0\nTEXT\n8\n' + lname(t.layer) + '\n10\n' + f(t.p[0]) + '\n20\n' + f(t.p[1]) + '\n30\n' + f(t.p[2]) + '\n40\n' + f(h) + '\n1\n' + t.text.slice(0, 250) + '\n' + (rot ? '50\n' + f(rot) + '\n' : ''));
+      st.texts++;
+    }
+    w('0\nENDSEC\n0\nEOF\n'); flush();
+    return { blob: new Blob(parts, { type: 'application/octet-stream' }), stat: st };
+  }
+  return { stats, to3dm, toDxf };
+})();
+
 let cvtRes = null, cvtName = '';
 function cvtOpen() {
   const touch = matchMedia('(pointer:coarse)').matches;
+  const WARN = 'Uygulama dönüştürmeyi olduğu gibi sunar ve <b>hiçbir sorumluluk kabul etmez</b>. Çıkan dosyayı (ölçü, koordinat, eksik nesne) kontrol etmek ve orijinal dosyayı saklamak <b>size aittir</b>. Uygulamadan kaynaklanabilecek hatalar dahil tüm sorumluluk kullanıcıdadır.';
+  const hr = '<div style="border-top:1px solid rgba(190,150,255,.35);margin:14px 0 4px"></div>';
   openSheet('<h2>🗜️ Dönüştür <span class="x">✕</span></h2>' +
-    '<div class="msg">Rhino <b>.3dm</b> dosyasını modeli çizmeden okur ve telefonda çok daha hızlı açılan küçük <b>.hc3dm</b> dosyasına çevirir. Koordinatlar aynen korunur, orijinal dosya değişmez.</div>' +
-    (touch ? '<div class="msg" style="border-left:4px solid #e0a000"><b>Büyük dosyalar için:</b> 200 MB üzeri dosyalarda telefonun belleği yetmeyebilir. Bu işi <b>bilgisayarda</b> yapıp çıkan küçük dosyayı telefona gönderin (WhatsApp, e-posta, bulut).</div>' : '') +
-    '<label class="go" style="display:block;text-align:center;cursor:pointer">📂 .3dm dosyası seç<input id="cvtIn" type="file" style="display:none"></label>' +
-    (window.showDirectoryPicker && !touch ? '<button class="go alt" id="cvtBatch" style="margin-top:10px">🗂️ Klasörü toplu dönüştür (bilgisayar)</button>' : '') +
-    '<div class="msg" id="cvtMsg"></div>');
-  if ($('cvtBatch')) $('cvtBatch').onclick = cvtBatch;
+    '<div class="msg">Ne yapmak istiyorsunuz? Seçtiğinizin uyarısı önünüze gelir.</div>' +
+    // A: 3dm -> hc3dm
+    '<h3 style="margin:8px 0 0;font-size:16px">🧊 Rhino (.3dm) → HC3DM</h3>' +
+    '<div class="msg">Telefonda hızlı açılan küçük dosya yapar.</div>' +
+    '<button class="go" id="cvtPick">Dosya seç</button><input id="cvtIn" type="file" style="display:none">' +
+    (window.showDirectoryPicker && !touch ? '<button class="go alt" id="cvtBatch" style="margin-top:8px">🗂️ Klasördeki hepsini çevir (bilgisayar)</button>' : '') +
+    '<div id="wA" style="display:none"></div><div class="msg" id="cvtMsg"></div>' + hr +
+    // B: dxf
+    '<h3 style="margin:8px 0 0;font-size:16px">📐 AutoCAD (.dxf) → HC3DM / Rhino</h3>' +
+    '<div class="msg">DXF dosyasını HC3DM ve Rhino (.3dm) dosyasına çevirir.</div>' +
+    '<button class="go" id="dxfPick">Dosya seç</button><input id="dxfIn" type="file" accept=".dxf,.DXF" style="display:none">' +
+    (window.showDirectoryPicker && !touch ? '<button class="go alt" id="dxfBatch" style="margin-top:8px">🗂️ Klasördeki hepsini çevir (bilgisayar)</button>' : '') +
+    '<div id="wB" style="display:none"></div><div class="msg" id="dxfMsg"></div>' + hr +
+    // C: hc3dm -> dxf / 3dm
+    '<h3 style="margin:8px 0 0;font-size:16px">🔁 HC3DM → DXF / Rhino</h3>' +
+    '<div class="msg">Rhino kullanmayanlara göndermek için.</div>' +
+    (curShown ? '<button class="go" id="expCurB">Açık modeli çevir: <b>' + esc(String(curShownName || '').slice(0, 40)) + '</b></button>' : '') +
+    '<button class="go' + (curShown ? ' alt' : '') + '" id="expPick"' + (curShown ? ' style="margin-top:8px"' : '') + '>.hc3dm dosyası seç</button><input id="expIn" type="file" accept=".hc3dm,.HC3DM" style="display:none">' +
+    '<div id="wC" style="display:none"></div><div class="msg" id="expMsg"></div>');
+  const warn = (box, items, go) => {
+    const bx = $(box); bx.style.display = 'block';
+    bx.innerHTML = '<div class="msg" style="border-left:4px solid #e0a000"><b>⚠ Başlamadan önce okuyun</b><br>' + items.map(s => '• ' + s).join('<br>') + '<br><br>' + WARN + '</div>' +
+      '<button class="go" id="' + box + 'Ok">✅ Okudum, devam et</button><button class="go alt" id="' + box + 'No" style="margin-top:8px">Vazgeç</button>';
+    const close = () => { bx.style.display = 'none'; bx.innerHTML = ''; };
+    $(box + 'Ok').onclick = () => { close(); go(); }; $(box + 'No').onclick = close;
+    try { bx.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+  };
+  const wA = ['Orijinal .3dm dosyanız değişmez; onu saklayın.', 'Yüzeyler üçgen ağa (mesh) çevrilir. Kesin ölçü için orijinal dosyayı kullanın.'].concat(touch ? ['200 MB üzeri dosyalarda telefonun belleği yetmeyebilir; bilgisayarda yapın.'] : []);
+  const wB = ['Önce AutoCAD’de <b>SAVEAS → AutoCAD 2018 DXF</b> ile kaydedin. <b>DWG</b> doğrudan okunamaz.', '<b>3B katı (3DSOLID)</b> nesneler çevrilmez. AutoCAD’de <b>CONVTOMESH</b> ile mesh’e çevirip öyle kaydedin.', 'HATCH, LEADER, resim gibi bazı nesneler çevrilmez. Sonuçtaki <b>“Dönüştürülemeyen”</b> satırını mutlaka okuyun.', 'Yalnız Model sekmesi çevrilir. Kapalı/dondurulmuş katmanlar kapalı gelir.'].concat(touch ? ['80 MB üzeri DXF’leri bilgisayarda çevirin.'] : []);
+  const wC = ['Çıktı üçgen ağdır (mesh); Rhino’da düzenlenebilir katı/yüzey olmaz.', 'Rhino dosyasında yüzeyler tek blok içindedir; bloğu patlatmayın (büyük koordinatta hassasiyet düşebilir).', 'DXF’i AutoCAD’de açınca <b>ZOOM → E</b> yazın. Yazı boyutları farklı olabilir.', 'Çıktıyı açıp kontrol etmeden başkasına, üretime ya da aplikasyona vermeyin.'];
+  $('cvtPick').onclick = () => warn('wA', wA, () => $('cvtIn').click());
+  $('dxfPick').onclick = () => warn('wB', wB, () => $('dxfIn').click());
+  $('expPick').onclick = () => warn('wC', wC, () => $('expIn').click());
+  const cvtBatchGo = $('cvtBatch'), dxfBatchGo = $('dxfBatch');
+  if (cvtBatchGo) cvtBatchGo.onclick = () => warn('wA', wA, () => cvtBatch());
+  if (dxfBatchGo) dxfBatchGo.onclick = () => warn('wB', wB, () => cvtBatch('dxf'));
+  const expRun = (res, base) => {
+    const M = $('expMsg'); let st;
+    try { st = HcExp.stats(res); } catch (err) { M.innerHTML = '<b>Okunamadı.</b> ' + esc(err && err.message ? err.message : err); return; }
+    M.innerHTML = '<b>✅ Hazır.</b> ' + st.meshes.toLocaleString('tr-TR') + ' yüzey parçası (' + Math.round(st.tris).toLocaleString('tr-TR') + ' üçgen), ' + st.lines.toLocaleString('tr-TR') + ' çizgi, ' + st.points.toLocaleString('tr-TR') + ' nokta, ' + st.texts.toLocaleString('tr-TR') + ' yazı.' +
+      '<button class="go" id="expDxf" style="margin-top:10px">💾 DXF olarak kaydet (AutoCAD vb.)</button>' +
+      '<button class="go alt" id="expRh" style="margin-top:8px">💾 Rhino (.3dm) olarak kaydet</button><div class="msg" id="expSv"></div>';
+    const fin = async (n, blob) => { const out = await aplSaveFile(n, blob, 'application/octet-stream'); $('expSv').innerHTML = out ? out.msg : 'Kaydetme iptal edildi.'; };
+    $('expDxf').onclick = async () => { try { busy(true, 'DXF hazırlanıyor…'); await nextFrame(); const o = await HcExp.toDxf(res, t => busy(true, t)); busy(false); $('expSv').innerHTML = 'DXF ' + hcSz(o.blob.size) + '. Kaydediliyor…'; await fin(base + '.dxf', o.blob); } catch (err) { busy(false); $('expSv').innerHTML = '<b>Yapılamadı.</b> ' + esc(err && err.message ? err.message : err) + '<br>Dosya büyükse bilgisayarda deneyin.'; } };
+    $('expRh').onclick = async () => { try { busy(true, 'Rhino motoru hazırlanıyor…'); await nextFrame(); const Rh = await getRhino(); const o = await HcExp.to3dm(Rh, res, t => busy(true, t)); busy(false); $('expSv').innerHTML = '.3dm ' + hcSz(o.bytes.length) + '. Kaydediliyor…'; await fin(base + '.3dm', new Blob([o.bytes], { type: 'application/octet-stream' })); } catch (err) { busy(false); $('expSv').innerHTML = '<b>Yapılamadı.</b> ' + esc(err && err.message ? err.message : err) + '<br>Dosya büyükse bilgisayarda deneyin.'; } };
+  };
+  if ($('expCurB')) $('expCurB').onclick = () => warn('wC', wC, () => expRun(curShown, String(curShownName || 'model').replace(/\.(hc3dm|3dm|dxf)$/i, '').replace(/[^\p{L}\p{N} ._-]/gu, '_')));
+  $('expIn').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return; const M = $('expMsg');
+    try {
+      busy(true, 'Okunuyor…'); await nextFrame();
+      const res = await HcPack.fromFile(new Uint8Array(await f.arrayBuffer())); busy(false);
+      if (res.empty) { M.innerHTML = '<b>Dosyada çizim bulunamadı.</b>'; return; }
+      expRun(res, f.name.replace(/\.hc3dm$/i, '').replace(/[^\p{L}\p{N} ._-]/gu, '_'));
+    } catch (err) { busy(false); M.innerHTML = '<b>Açılamadı.</b> ' + esc(err && err.message ? err.message : err); }
+    try { e.target.value = ''; } catch (_) {}
+  };
+  $('dxfIn').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const M = $('dxfMsg'), mb = Math.max(1, Math.round(f.size / 1048576)), szTxt = hcSz(f.size);
+    if (/\.dwg$/i.test(f.name)) { M.innerHTML = '<b>Bu bir DWG dosyası.</b> DWG doğrudan okunamaz; AutoCAD’de “Farklı Kaydet → DXF” yapıp DXF dosyasını seçin.'; return; }
+    if (!/\.dxf$/i.test(f.name)) { M.innerHTML = '<b>Bu bir .dxf dosyası değil.</b>'; return; }
+    if (f.size > 450 * 1048576) { M.innerHTML = '<b>Dosya çok büyük (' + mb + ' MB).</b> Tarayıcı belleği yetmez; DXF’i AutoCAD’de bölümlere ayırın.'; return; }
+    try {
+      busy(true, 'Okunuyor (' + mb + ' MB)…'); await nextFrame();
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      const o = await hcDxfConvert(u8, { hc: true, rh: true }, t => busy(true, t), true);
+      busy(false);
+      const base = f.name.replace(/\.dxf$/i, ''), nHc = base + '.hc3dm', n3 = base + '.3dm';
+      cvtRes = o.res; cvtName = nHc;
+      M.innerHTML = '<b>✅ Hazır.</b> ' + szTxt + ' DXF → <b>.hc3dm ' + hcSz(o.hc.length) + '</b>, <b>.3dm ' + hcSz(o.rh.length) + '</b><br>' + dxfSummary(o.stat) +
+        '<button class="go" id="dxfSaveHc" style="margin-top:10px">💾 .hc3dm kaydet (bu uygulama için)</button>' +
+        '<button class="go alt" id="dxfSave3" style="margin-top:8px">💾 .3dm kaydet (Rhino için)</button>' +
+        '<button class="go alt" id="dxfView" style="margin-top:8px">👁 Şimdi görüntüle</button><div class="msg" id="dxfSv"></div>';
+      const save = async (n, bytes, btn) => { const out = await aplSaveFile(n, new Blob([bytes], { type: 'application/octet-stream' }), 'application/octet-stream'); $('dxfSv').innerHTML = out ? out.msg : 'Kaydetme iptal edildi.'; };
+      $('dxfSaveHc').onclick = () => save(nHc, o.hc); $('dxfSave3').onclick = () => save(n3, o.rh);
+      $('dxfView').onclick = () => { closeSheet(); showHome(false); lastRes = cvtRes; lastName = base; showResult(cvtRes, nHc, 0); };
+    } catch (err) {
+      busy(false);
+      M.innerHTML = '<b>Dönüştürülemedi.</b> ' + esc(err && err.message ? err.message : err) + '<br>Dosya büyükse telefonun belleği yetmemiş olabilir; bilgisayarda deneyin.';
+    }
+    try { e.target.value = ''; } catch (_) {}
+  };
   $('cvtIn').onchange = async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     if (!/\.3dm$/i.test(f.name)) { $('cvtMsg').innerHTML = '<b>Bu bir .3dm dosyası değil.</b> Zaten .hc3dm ise "Dosya Aç" ile açın.'; return; }
+    if (f.size > HC_BIGMAX) { $('cvtMsg').innerHTML = hcBigMsg(f.size); return; }
     cvtRes = null;
     const mb = Math.round(f.size / 1048576);
     try {
@@ -4466,15 +5006,16 @@ $('tCvt').onclick = cvtOpen;
 /* ---------- Toplu dönüştür (bilgisayar): bir klasördeki ve TÜM alt klasörlerindeki .3dm dosyalarını .hc3dm'ye çevirir ----------
    Orijinal dosyalara dokunulmaz (yalnız okunur). Dosyalar sırayla, küçükten büyüğe işlenir; hata veren dosya atlanır ve raporlanır.
    Yarıda kalırsa tekrar başlatınca bitmiş dosyalar atlanır; tarayıcıyı çökerten dosya bir daha denenmez. */
-async function cvtBatch() {
+async function cvtBatch(kind) {
+  const isD = kind === 'dxf', EXT = isD ? /\.dxf$/i : /\.3dm$/i, EXTN = isD ? 'DXF' : '3dm';
   const fmt = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : (n / 1048576).toFixed(1) + ' MB';
   const tm = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ' sa ' : '') + m + ' dk ' + (s % 60) + ' sn'; };
   const el = id => document.getElementById(id);
   const STATE = '.hc3dm-toplu-durum.json', MAXB = 1.8 * 1073741824;
   let src = null, dst = null, items = [], stop = false, running = false, total = 0;
   openSheet('<h2>🗂️ Toplu dönüştür <span class="x">✕</span></h2>' +
-    '<div class="msg">Seçtiğiniz klasörü ve <b>tüm alt klasörlerini</b> tarar, bulduğu her <b>.3dm</b> dosyasının hafif <b>.hc3dm</b> kopyasını üretir. <b>Orijinal dosyalara dokunulmaz.</b> Bilgisayar açık ve bu pencere açık kalmalı; uyumasın.</div>' +
-    '<label>Çıktı nereye kaydedilsin?</label><select id="tbMode"><option value="sep">Ayrı bir klasöre, aynı klasör düzeniyle (önerilen)</option><option value="same">Her dosyanın hemen yanına</option></select>' +
+    '<div class="msg">Seçtiğiniz klasörü ve <b>tüm alt klasörlerini</b> tarar, bulduğu her <b>.' + (isD ? 'dxf' : '3dm') + '</b> dosyasının ' + (isD ? 'seçtiğiniz biçimde (<b>.hc3dm</b> ve/veya <b>.3dm</b>) kopyasını' : 'hafif <b>.hc3dm</b> kopyasını') + ' üretir. <b>Orijinal dosyalara dokunulmaz.</b> Bilgisayar açık ve bu pencere açık kalmalı; uyumasın.</div>' +
+    (isD ? '<label>Çıktı biçimi</label><select id="tbFmt"><option value="hc">.hc3dm (bu uygulama için, küçük ve hızlı)</option><option value="rh">.3dm (Rhino için)</option><option value="both">İkisi de</option></select>' : '') + '<label>Çıktı nereye kaydedilsin?</label><select id="tbMode"><option value="sep">Ayrı bir klasöre, aynı klasör düzeniyle (önerilen)</option><option value="same">Her dosyanın hemen yanına</option></select>' +
     '<button class="go" id="tbSrc">📂 1) Taranacak klasörü seç</button><button class="go" id="tbDst">📤 2) Çıktı klasörünü seç</button>' +
     '<div class="msg" id="tbInfo"></div>' +
     '<button class="go" id="tbGo" disabled>▶ Başlat</button><button class="go alt" id="tbStop" style="display:none">⏹ Durdur</button>' +
@@ -4490,7 +5031,7 @@ async function cvtBatch() {
   const scan = async (dir, rel, out) => {
     for await (const [name, hd] of dir.entries()) {
       if (hd.kind === 'directory') { if (!/^[.$]/.test(name)) await scan(hd, rel.concat(name), out); }
-      else if (/\.3dm$/i.test(name) && !name.startsWith('~')) { try { const f = await hd.getFile(); out.push({ h: hd, dir, rel, name, size: f.size, mod: f.lastModified }); } catch (_) {} }
+      else if (EXT.test(name) && !name.startsWith('~')) { try { const f = await hd.getFile(); out.push({ h: hd, dir, rel, name, size: f.size, mod: f.lastModified }); } catch (_) {} }
     }
   };
   el('tbSrc').onclick = async () => {
@@ -4501,7 +5042,7 @@ async function cvtBatch() {
     info('Taranıyor…'); items = [];
     try { await scan(src, [], items); } catch (e) { info('<b>Klasör taranamadı:</b> ' + esc(e && e.message || e)); return; }
     items.sort((a, b) => a.size - b.size); total = items.reduce((s, x) => s + x.size, 0);
-    info(items.length ? '<b>' + items.length + '</b> adet .3dm dosyası bulundu (toplam <b>' + fmt(total) + '</b>).' : 'Bu klasörde .3dm dosyası bulunamadı.');
+    info(items.length ? '<b>' + items.length + '</b> adet .' + EXTN.toLowerCase() + ' dosyası bulundu (toplam <b>' + fmt(total) + '</b>).' : 'Bu klasörde .' + EXTN.toLowerCase() + ' dosyası bulunamadı.');
     refresh();
   };
   el('tbDst').onclick = async () => {
@@ -4515,7 +5056,7 @@ async function cvtBatch() {
   el('tbStop').onclick = () => { stop = true; el('tbStop').textContent = 'Durduruluyor… (bu dosya bitince)'; };
   el('tbGo').onclick = async () => {
     if (running) return;
-    const same = el('tbMode').value === 'same', outRoot = same ? src : dst, stDir = outRoot;
+    const same = el('tbMode').value === 'same', outRoot = same ? src : dst, stDir = outRoot, FMT = isD ? el('tbFmt').value : 'hc';
     running = true; stop = false; refresh(); el('tbGo').style.display = 'none'; el('tbStop').style.display = '';
     let lock = null; try { lock = await navigator.wakeLock.request('screen'); } catch (_) {}
     const warn = e => { e.preventDefault(); e.returnValue = ''; }; addEventListener('beforeunload', warn);
@@ -4525,7 +5066,7 @@ async function cvtBatch() {
     const rep = { ok: [], skip: [], fail: [] }; let inB = 0, outB = 0, doneB = 0; const t0 = Date.now();
     for (let i = 0; i < items.length; i++) {
       if (stop) break;
-      const it = items[i], path = it.rel.concat(it.name).join('/'), oname = it.name.replace(/\.3dm$/i, '') + '.hc3dm';
+      const it = items[i], path = it.rel.concat(it.name).join('/'), oname = it.name.replace(EXT, '') + (isD && FMT === 'rh' ? '.3dm' : '.hc3dm'), o3 = it.name.replace(EXT, '') + '.3dm';
       const prog = (extra) => { const P = el('tbProg'); if (!P) return; const el_s = (Date.now() - t0) / 1000, eta = doneB > 0 ? el_s * ((total - doneB) / doneB) : 0; P.innerHTML = '<b>' + (i + 1) + ' / ' + items.length + '</b> · geçen ' + tm(el_s) + (doneB > 0 ? ' · kalan yaklaşık ' + tm(eta) : '') + '<br>' + esc(path) + ' (' + fmt(it.size) + ')' + (extra ? '<br>' + extra : '') + '<br>✅ ' + rep.ok.length + ' · ⏭ ' + rep.skip.length + ' · ❌ ' + rep.fail.length; };
       prog('okunuyor…'); await nextFrame();
       try {
@@ -4533,9 +5074,16 @@ async function cvtBatch() {
         const od = same ? it.dir : await dirFor(dst, it.rel);
         let exists = null; try { exists = await (await od.getFileHandle(oname)).getFile(); } catch (_) {}
         if (exists && exists.size > 0 && exists.lastModified >= it.mod) { rep.skip.push(path + ' (zaten dönüştürülmüş)'); put('⏭ ' + path + ' – zaten var'); doneB += it.size; continue; }
-        if (it.size > MAXB) throw new Error('dosya çok büyük (' + fmt(it.size) + '); tarayıcı belleği yetmez');
+        if (!isD && it.size > MAXB) throw new Error('dosya çok büyük (' + fmt(it.size) + '): tarayıcı 2 GB üzerini açamaz. Rhino’da SaveSmall ile küçültün ya da katmanlara bölüp ExportSelected ile kaydedin');
         await writeState(stDir, { current: path, crashed: Array.from(crashed) });
         const f = await it.h.getFile();
+        let bytes, bytes3 = null;
+        if (isD) {
+          if (it.size > 450 * 1048576) throw new Error('DXF çok büyük (' + fmt(it.size) + ')');
+          const o = await hcDxfConvert(new Uint8Array(await f.arrayBuffer()), { hc: FMT !== 'rh', rh: FMT !== 'hc' }, prog);
+          bytes = FMT === 'rh' ? o.rh : o.hc; bytes3 = FMT === 'both' ? o.rh : null;
+          if (o.stat.skip && Object.keys(o.stat.skip).length) put('   ⚠ ' + path + ': atlanan nesneler – ' + Object.keys(o.stat.skip).map(k => o.stat.skip[k] + ' ' + k).join(', '));
+        } else {
         let buf = new Uint8Array(await f.arrayBuffer());
         if (!/^3D Geom/.test(String.fromCharCode(...buf.slice(0, 8)))) throw new Error('Rhino .3dm dosyası gibi görünmüyor');
         prog('Rhino motoru…'); await nextFrame();
@@ -4544,8 +5092,10 @@ async function cvtBatch() {
         const doc = Rh.File3dm.fromByteArray(buf); buf = null;
         let res; try { res = Loader3dm.parse3dm(Rh, null, { doc: doc }); } finally { try { doc.delete(); } catch (_) {} }
         prog('hafif dosya yazılıyor…'); await nextFrame();
-        const bytes = await HcPack.toFile(res); res = null;
-        const w = await (await od.getFileHandle(oname, { create: true })).createWritable(); await w.write(bytes); await w.close();
+        bytes = await HcPack.toFile(res); res = null;
+        }
+        { const w = await (await od.getFileHandle(oname, { create: true })).createWritable(); await w.write(bytes); await w.close(); }
+        if (bytes3) { const w = await (await od.getFileHandle(o3, { create: true })).createWritable(); await w.write(bytes3); await w.close(); }
         inB += it.size; outB += bytes.length; doneB += it.size;
         rep.ok.push(path + '  ' + fmt(it.size) + ' → ' + fmt(bytes.length)); put('✅ ' + path + '  ' + fmt(it.size) + ' → ' + fmt(bytes.length));
         await writeState(stDir, { current: null, crashed: Array.from(crashed) });
@@ -5033,8 +5583,9 @@ function hcAbout() {
   const D = (t, body, open) => '<details class="tsd"' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="tb" style="font-size:13.5px;line-height:1.5">' + body + '</div></details>';
   openSheet('<h2>ℹ️ Hakkında · Lisanslar · Yasal <span class="x">✕</span></h2>' +
     '<div class="msg"><b>HC 3DM CAD Görüntüleyici</b><br>Sürüm: <b>' + OFF_VER + '</b><br>© 2026 HC 3DM. Tüm hakları saklıdır.</div>' +
-    D('Marka bildirimi', '<b>Rhino®</b> ve <b>Rhinoceros®</b>, Robert McNeel &amp; Associates şirketinin tescilli markalarıdır. Bu uygulama McNeel ile bağlantılı değildir; McNeel tarafından geliştirilmemiş, onaylanmamış ya da desteklenmemiştir. “Rhino” adı yalnızca uygulamanın açabildiği dosya türünü (.3dm) belirtmek için anılır.<br><br>AutoCAD ve DXF (Autodesk), Google Haritalar (Google), Apple Haritalar (Apple), WhatsApp (Meta), Windows ve Edge (Microsoft), Chrome (Google) ve Total Station rehberinde geçen cihaz markaları ile model adları ilgili sahiplerinin markalarıdır; yalnızca bilgilendirme amacıyla anılır, bağlantı ya da onay ima etmez.') +
-    D('Kullanılan açık kaynak yazılımlar', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
+    D('Sorumluluk reddi', 'Dönüştürme, dışa aktarma, ölçü ve koordinat işlevleri olduğu gibi sunulur. Uygulama, çıkan sonuçların doğruluğu, eksiksizliği ya da bir amaca uygunluğu konusunda <b>hiçbir sorumluluk kabul etmez</b>. Sonuçları kontrol etmek ve orijinal dosyaları saklamak kullanıcının sorumluluğundadır; uygulamadan kaynaklanabilecek hatalar dahil tüm sorumluluk kullanıcıdadır.', true) +
+    D('Marka bildirimi', '<b>Rhino®</b> ve <b>Rhinoceros®</b>, Robert McNeel &amp; Associates şirketinin tescilli markalarıdır. Bu uygulama McNeel ile bağlantılı değildir; McNeel tarafından geliştirilmemiş, onaylanmamış ya da desteklenmemiştir. “Rhino” adı yalnızca uygulamanın açabildiği dosya türünü (.3dm) belirtmek için anılır. DXF dönüştürücü, Autodesk’in kamuya açık DXF biçim belgelerine göre bu uygulamaya özgü yazılmıştır; DWG dosyaları doğrudan okunmaz.<br><br>AutoCAD, DWG ve DXF (Autodesk), Google Haritalar (Google), Apple Haritalar (Apple), WhatsApp (Meta), Windows ve Edge (Microsoft), Chrome (Google) ve Total Station rehberinde geçen cihaz markaları ile model adları ilgili sahiplerinin markalarıdır; yalnızca bilgilendirme amacıyla anılır, bağlantı ya da onay ima etmez.') +
+    D('Kullanılan açık kaynak yazılımlar', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma ve yazma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
     D('Harita ve veri kaynakları', '• Harita verisi: © OpenStreetMap katkıda bulunanları (ODbL)<br>• Vektör harita: OpenFreeMap, OpenMapTiles ve OpenStreetMap verisi<br>• Uydu görüntüsü: Esri World Imagery (© Esri ve veri sağlayıcıları)<br>• Arazi: © OpenTopoMap (CC-BY-SA), veri © OpenStreetMap<br>• Yol tarifi: OSRM ve OpenStreetMap Almanya (FOSSGIS) servisleri<br><br>Bu servisler üçüncü kişilere aittir ve kendi kullanım şartlarına tabidir; sürekliliği ya da doğruluğu garanti edilmez, istedikleri zaman değişebilir ya da kapanabilir.') +
     D('Sorumluluk reddi', 'Uygulama “olduğu gibi” sunulur; hiçbir açık ya da örtülü garanti verilmez. Aplikasyon, koordinat dönüşümü, ölçü, alan, yol tarifi ve konum sonuçları yardımcı bilgidir. Kesin ölçü ve inşaat işlerinde sonuçlar mutlaka resmî yöntemlerle ve kalibre cihazlarla <b>kullanıcı tarafından doğrulanmalıdır</b>. Uygulamanın kullanımından ya da kullanılamamasından doğabilecek zararlardan, yasaların izin verdiği ölçüde, geliştirici sorumlu tutulamaz. Dosyalarınızın yedeğini almak sizin sorumluluğunuzdadır.') +
     D('Gizlilik', '• Açtığınız .3dm / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
