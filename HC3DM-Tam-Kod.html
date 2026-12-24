@@ -36,7 +36,7 @@
   html.hcph.hcHD #hcPullB{display:block;position:fixed;bottom:0;left:20%;right:20%;height:calc(var(--sab,0px) + 24px);z-index:9;touch-action:none}
   #hcPullB i{position:absolute;left:50%;bottom:calc(var(--sab,0px) + 6px);width:46px;height:5px;margin-left:-23px;border-radius:3px;background:rgba(42,15,69,.6);box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 
-  /* ---------- 2B Görüntüleyici modu: yalnız istenen menüler ---------- */
+  /* ---------- 2D Görüntüleyici modu: yalnız istenen menüler ---------- */
   #selView2d{display:none}
   html.m2d #selView2d{display:block}
   html.m2d #btnSave,html.m2d #btnOcc,html.m2d #btnPick,html.m2d #btnIso,html.m2d #btnIsoAdd,html.m2d #btnSec{display:none!important}
@@ -288,8 +288,8 @@
 <div id="hcPull"><i></i></div><div id="hcPullB"><i></i></div>
 <div id="bar">
   <button class="btn" id="btnHome" title="Ana sayfa">⌂</button>
-  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v112</span></div>
-  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v112</b></div>
+  <div class="brand"><span class="bfull">HALİL COŞKUN 3DM </span><span style="font-size:10px;opacity:.6;font-weight:500;letter-spacing:0">v117</span></div>
+  <div id="barMore"><div class="mver">HALİL COŞKUN 3DM · <b>v117</b></div>
   <label class="btn primary filebtn mo1">Dosya Aç<input id="dosya" type="file"></label>
   <button class="btn mo2" id="btnFit">Sığdır</button>
   <button class="btn mo4" id="btnSave" style="display:none" title="Telefon için küçük, hızlı açılan dosya (.hc3dm) kaydeder">Hafif Kaydet</button>
@@ -300,14 +300,14 @@
     <option value="ghost">Hayalet (Ghosted)</option>
     <option value="xray">X-Ray</option>
   </select>
-  <select class="btn mo4" id="selView2d" title="2B Görüntüleyici: bakış yönü (Üst = sabit plan görünümü; 3B Serbest = 3B Görüntüleyici gibi döndür)">
+  <select class="btn mo4" id="selView2d" title="2D Görüntüleyici: bakış yönü (Üst = sabit plan görünümü; 3D Serbest = 3D Görüntüleyici gibi döndür)">
     <option value="ust">Görünüm: Üst (sabit)</option>
     <option value="alt">Alt</option>
     <option value="on">Ön</option>
     <option value="arka">Arka</option>
     <option value="sag">Sağ</option>
     <option value="sol">Sol</option>
-    <option value="serbest">3B Serbest hareket</option>
+    <option value="serbest">3D Serbest hareket</option>
   </select>
   <button class="btn mo4" id="btnPanel">Katmanlar</button>
   <button class="btn mo4" id="btnOcc" title="Yüzeylerin arkasında kalan point ve yazı numaralarını göster / gizle">Arkadakiler: Görünür</button></div>
@@ -937,20 +937,19 @@ uniform ${T} ${S} u_${C};
   <div class="tiles">
     <button class="tile" id="tNav"><span class="ic">🗺️</span><span class="tx">Navigasyon</span><span class="ar">›</span></button>
     <button class="tile" id="tView"><span class="ic">🧊</span><span class="tx">3D Görüntüleyici</span><span class="ar">›</span></button>
-    <button class="tile" id="t2D"><span class="ic">📏</span><span class="tx">2B Görüntüleyici</span><span class="ar">›</span></button>
+    <button class="tile" id="t2D"><span class="ic">📏</span><span class="tx">2D Görüntüleyici</span><span class="ar">›</span></button>
     <label class="tile" id="tOpen"><span class="ic">📁</span><span class="tx">Dosya Aç</span><span class="ar">›</span><input id="dosya2" type="file"></label>
     <button class="tile" id="tApl"><span class="ic">📍</span><span class="tx">Aplikasyon –<br>XYZ Koordinat Girişi</span><span class="ar">›</span></button>
     <button class="tile" id="tAplH"><span class="ic">📐</span><span class="tx">Aplikasyon Hazırla<br>APL-TXT</span><span class="ar">›</span></button>
     <button class="tile" id="tRep"><span class="ic">📄</span><span class="tx">Rapor<br>PDF</span><span class="ar">›</span></button>
     <button class="tile" id="tCnv"><span class="ic">🧭</span><span class="tx">Koordinat<br>Dönüşümü</span><span class="ar">›</span></button>
     <button class="tile" id="tOff"><span class="ic">📴</span><span class="tx">Çevrimdışı<br>Çalışma / Yükle</span><span class="ar">›</span></button>
-    <button class="tile" id="tTs"><span class="ic">📘</span><span class="tx">Total Station<br>Rehberi</span><span class="ar">›</span></button>
     <button class="tile" id="tCvt"><span class="ic">🗜️</span><span class="tx">Dönüştür<br>3DM · DXF · HC3DM</span><span class="ar">›</span></button>
     <button class="tile" id="tDuy"><span class="ic">🔔</span><span class="tx">Duyurular</span><span class="ar">›</span></button>
     <button class="tile" id="tSet"><span class="ic">⚙️</span><span class="tx">Ayarlar</span><span class="ar">›</span></button>
   </div>
 </div>
-<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v112 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
+<div class="hfoot"><span>HC 3DM CAD Görüntüleyici &nbsp;|&nbsp; Sürüm v117 &nbsp;|&nbsp; <b id="offSt"></b></span><i>Teknoloji ile Daha Güçlü Çözümler...</i></div></div>
 <div id="sec"><div class="sh"><b>✂ KESİT</b><span id="secVal"></span><button id="secMin" title="Küçült / büyüt">▾</button><button id="secX" title="Kesiti kapat">✕</button></div>
   <div id="secBody">
     <div class="sr" id="secAx"><button data-a="x">Doğu–Batı (X)</button><button data-a="y">Kuzey–Güney (Y)</button><button data-a="z">Kot / Yükseklik (Z)</button><button data-a="v">Ekrana paralel</button><button data-a="p" style="flex:1 0 100%">◣ 3 Nokta ile kesit yüzeyi</button></div>
@@ -1034,7 +1033,7 @@ uniform ${T} ${S} u_${C};
     var gl2 = false, gl1 = false;
     try { var c = document.createElement('canvas'); gl2 = !!c.getContext('webgl2'); gl1 = gl2 || !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
     return {
-      sürüm: 'v112',
+      sürüm: 'v117',
       tarayıcı: navigator.userAgent,
       webgl2: gl2, webgl: gl1,
       wasm: typeof WebAssembly !== 'undefined',
@@ -1560,7 +1559,7 @@ uniform ${T} ${S} u_${C};
           if (R.TextDot && g instanceof R.TextDot) { txt = g.text || ''; const q = g.point; p0 = [q.X, q.Y, q.Z]; }
           else {
             txt = g.plainText || g.plainTextWithFields || '';
-            const pl = g.plane; try { const xa = pl.XAxis, ya = pl.YAxis; let hh = Number(g.textHeight); if (!(hh > 0 && isFinite(hh))) { try { const ds = g.parentDimensionStyle; hh = Number(ds && ds.textHeight) * (Number(g.dimensionScale) > 0 ? Number(g.dimensionScale) : (Number(ds && ds.dimensionScale) > 0 ? Number(ds.dimensionScale) : 1)); } catch (e2) { hh = 0; } } if (hh > 0 && isFinite(hh)) ext = { xa: [xa.X, xa.Y, xa.Z], ya: [ya.X, ya.Y, ya.Z], h: hh, ha: Number(g.textHorizontalAlignment && g.textHorizontalAlignment.value !== undefined ? g.textHorizontalAlignment.value : g.textHorizontalAlignment), va: Number(g.textVerticalAlignment && g.textVerticalAlignment.value !== undefined ? g.textVerticalAlignment.value : g.textVerticalAlignment) }; } catch (e) { ext = null; }
+            const pl = g.plane; try { const xa = pl.XAxis, ya = pl.YAxis; let hh = Number(g.textHeight); if (hh > 0 && isFinite(hh)) { const dsc0 = Number(g.dimensionScale); if (dsc0 > 0 && isFinite(dsc0)) hh *= dsc0; } else { try { const ds = g.parentDimensionStyle; hh = Number(ds && ds.textHeight) * (Number(g.dimensionScale) > 0 ? Number(g.dimensionScale) : (Number(ds && ds.dimensionScale) > 0 ? Number(ds.dimensionScale) : 1)); } catch (e2) { hh = 0; } } if (hh > 0 && isFinite(hh)) ext = { xa: [xa.X, xa.Y, xa.Z], ya: [ya.X, ya.Y, ya.Z], h: hh, ha: Number(g.textHorizontalAlignment && g.textHorizontalAlignment.value !== undefined ? g.textHorizontalAlignment.value : g.textHorizontalAlignment), va: Number(g.textVerticalAlignment && g.textVerticalAlignment.value !== undefined ? g.textVerticalAlignment.value : g.textVerticalAlignment) }; } catch (e) { ext = null; }
             const o0 = pl && (pl.Origin || pl.origin); if (o0) p0 = [o0.X !== undefined ? o0.X : o0[0], o0.Y !== undefined ? o0.Y : o0[1], o0.Z !== undefined ? o0.Z : o0[2]];
           }
         } catch (e) { /* okunamadı */ }
@@ -1863,8 +1862,8 @@ let layerObjs = new Map();       // katman -> [mesh/line]
 let layerColors = [];
 let modelSize = 1;
 let mode = 'edged';
-let m2d = false, view2d = 'ust';
-const VIEW2D = { ust: [0.0005, 0], alt: [Math.PI - 0.0005, 0], on: [Math.PI / 2, 0], arka: [Math.PI / 2, Math.PI], sag: [Math.PI / 2, Math.PI / 2], sol: [Math.PI / 2, -Math.PI / 2] };                 // 2B Görüntüleyici modu (üstten sabit bakış)
+let m2d = false, view2d = 'ust', dist2d = 0;
+const VIEW2D = { ust: [0.0005, 0], alt: [Math.PI - 0.0005, 0], on: [Math.PI / 2, 0], arka: [Math.PI / 2, Math.PI], sag: [Math.PI / 2, Math.PI / 2], sol: [Math.PI / 2, -Math.PI / 2] };                 // 2D Görüntüleyici modu (üstten sabit bakış)
 let picked = null;               // son işaretlenen nokta {p:[x,y,z], id}
 let myPos = null;
 let hover = null;                // fare altındaki yakalama önizlemesi
@@ -2064,7 +2063,10 @@ function fit() {
   const c = box.getCenter(new THREE.Vector3());
   const r = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 0.05);
   modelSize = r * 2;
+  const fixed2 = m2d && view2d !== 'serbest';
+  if (fixed2) { camera.fov = 3; camera.updateProjectionMatrix(); }
   const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.1;
+  dist2d = fixed2 ? dist : 0;
   let dir = new THREE.Vector3(0.75, -0.75, 0.6).normalize();
   if (m2d && VIEW2D[view2d]) { const ph = VIEW2D[view2d][0], th = VIEW2D[view2d][1]; dir = new THREE.Vector3(Math.sin(ph) * Math.sin(th), -Math.sin(ph) * Math.cos(th), Math.cos(ph)).normalize(); }
   controls.target.copy(c);
@@ -2073,7 +2075,7 @@ function fit() {
   camera.far = r * 100;
   camera.updateProjectionMatrix();
   controls.minDistance = Math.max(r * 2e-5, 1e-4);
-  controls.maxDistance = r * 40;
+  controls.maxDistance = fixed2 ? dist * 4 : r * 40;
   controls.update();
 }
 
@@ -2176,7 +2178,7 @@ async function loadFile(file) {
   if (file.size > HC_BIGMAX && /\.3dm$/i.test(file.name)) { showErr(hcBigMsg(file.size).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')); return; }
   if (m2d) {
     if (/\.dwg$/i.test(file.name)) { showErr('DWG, Autodesk’in telifli biçimidir; doğrudan açılamaz. AutoCAD’de “Farklı Kaydet → AutoCAD 2018 DXF” yapıp DXF dosyasını seçin.'); return; }
-    if (!/\.(dxf|hc3dm|3dm)$/i.test(file.name)) { showErr('2B Görüntüleyicide yalnız DXF, HC3DM ve 3DM dosyaları açılır.'); return; }
+    if (!/\.(dxf|hc3dm|3dm)$/i.test(file.name)) { showErr('2D Görüntüleyicide yalnız DXF, HC3DM ve 3DM dosyaları açılır.'); return; }
   }
   loadingNow = true;
   $('err').style.display = 'none';
@@ -2193,7 +2195,7 @@ async function loadFile(file) {
       showResult(r.res, file.name, performance.now() - t0);
       try { if (tool === 'obj') setTool('xyz'); } catch (_) {}
       const sk = r.stat && r.stat.skip ? Object.keys(r.stat.skip) : [];
-      if (sk.length) showErr('DXF’te okunamayan nesneler atlandı: ' + sk.map(k => r.stat.skip[k] + ' ' + k).join(', ') + '. (3B katılar için AutoCAD’de önce mesh’e çevirin.)');
+      if (sk.length) showErr('DXF’te okunamayan nesneler atlandı: ' + sk.map(k => r.stat.skip[k] + ' ' + k).join(', ') + '. (3D katılar için AutoCAD’de önce mesh’e çevirin.)');
       return;
     }
     if (!buf.length) throw new Error('Dosya boş geldi (0 bayt). WhatsApp’tan paylaşırken dosya tam gelmemiş olabilir; dosyayı telefona kaydedip “Dosya Aç” ile seçin.');
@@ -2911,7 +2913,8 @@ function zoom2D(cx, cy) {
   const nrm = camera.position.clone().sub(controls.target).normalize();
   if (!rc.ray.intersectPlane(new THREE.Plane(nrm, -nrm.dot(controls.target)), P)) return;
   const dir = camera.position.clone().sub(controls.target);
-  const nd = Math.max(dir.length() * 0.4, controls.minDistance || 1e-4);
+  const k2 = Math.tan(Math.PI / 8) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  const nd = Math.max(Math.min(dir.length(), 0.5 * k2), controls.minDistance || 1e-4);
   dir.normalize();
   zoomDest = { target: P, pos: P.clone().addScaledVector(dir, nd) };
   hcWake(60);
@@ -2935,7 +2938,8 @@ function setPivot(pt, near) {
     if (best.length) sc = Math.sqrt(best[best.length - 1]);
   }
   const floor = Math.max(modelSize * 2e-5, 1e-3);
-  const nd = near ? Math.min(d, 0.5) : Math.min(d, Math.max(sc * 2.5, floor));   // nokta modunda ~50 cm
+  const k2 = m2d ? Math.tan(Math.PI / 8) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) : 1;   // 2B: dar görüş açısında aynı ekran genişliği için mesafe ölçeği
+  const nd = near ? Math.min(d, 0.5 * k2) : Math.min(d, Math.max(sc * 2.5, floor));   // nokta modunda ~50 cm
   dir.normalize();
   zoomDest = { target: P, pos: P.clone().addScaledVector(dir, nd) };
   controls.minDistance = Math.max(floor * 0.2, 1e-4);
@@ -3020,10 +3024,15 @@ dom.addEventListener('pointerup', e => {
   const pt = (tool === 'pt' && !measureOn) ? findFilePoint(e.clientX, e.clientY) : findSnap(e.clientX, e.clientY, { touch, surf: true });
   lastTap = dbl ? { t: 0, x: 0, y: 0 } : { t: now, x: e.clientX, y: e.clientY };
   if (!pt) { if (dbl) { if (m2d && view2d !== 'serbest') zoom2D(e.clientX, e.clientY); else fit(); } else if (tool === 'pt' && !measureOn) $('coordTxt').innerHTML = '<span class="pre">Yakında nokta yok. Başka bir noktaya dokunun veya listeden seçin.</span>'; return; }
-  if (dbl && aplOn) { aplUndo(true); setPivot(pt); return; }
+  if (dbl && m2d && view2d !== 'serbest' && pt && pt.p) {      // 2D: yakalanan nokta imlecin altında değilse (uzaydaki başka bir nokta) imlecin altındaki yere yaklaş
+    const rr = renderer.domElement.getBoundingClientRect(), pv = new THREE.Vector3(pt.p[0], pt.p[1], pt.p[2]).project(camera);
+    const px = rr.left + (pv.x + 1) / 2 * rr.width, py = rr.top + (1 - pv.y) / 2 * rr.height;
+    if (Math.hypot(px - e.clientX, py - e.clientY) > 18) { zoom2D(e.clientX, e.clientY); return; }
+  }
+  if (dbl && aplOn) { aplUndo(true); setPivot(pt, m2d); return; }
   if (dbl && measureOn && (mKind === 'area' ? aPts.length : mPts.length)) { if (mKind === 'area') aPts.pop(); else mPts.pop(); }           // çift tıklama = yaklaş, ölçüm noktası ekleme
   else commitPick(pt);
-  if (dbl) { if (measureOn) { picked = pt; measureText(); } setPivot(pt); }
+  if (dbl) { if (measureOn) { picked = pt; measureText(); } setPivot(pt, m2d); }
 });
 
 /* ---------------------------------------------------- 6) ÇİZİM DÖNGÜSÜ */
@@ -3346,16 +3355,30 @@ controls.addEventListener('change', () => hcWake(30));
   if (window.__mkOn) return;
   { const hm = document.getElementById('home'); if (hm && hm.style.display !== 'none') return; }
   { const nt = performance.now(); if (hcDirty <= 0 && !zoomDest && nt - hcLastR < 700) return; hcLastR = nt; if (hcDirty > 0) hcDirty--; hcRC++; }
+  if (zoomDest && dist2d && !zoomDest.fov) {                 // 2B sabit yön: uzaklık yerine görüş açısı daraltılır
+    const dd = zoomDest.pos.distanceTo(zoomDest.target) || 1e-9, tt = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * dd / dist2d;
+    zoomDest.fov = Math.min(20, Math.max(1e-5, THREE.MathUtils.radToDeg(2 * Math.atan(tt))));
+    zoomDest.pos = zoomDest.target.clone().add(zoomDest.pos.clone().sub(zoomDest.target).normalize().multiplyScalar(dist2d));
+  }
   if (zoomDest) {                                            // kamera yumuşakça yaklaşır, nokta dönme merkezi olur
     controls.target.lerp(zoomDest.target, 0.25);
     camera.position.lerp(zoomDest.pos, 0.25);
-    if (camera.position.distanceTo(zoomDest.pos) < modelSize * 1e-4 && controls.target.distanceTo(zoomDest.target) < modelSize * 1e-4) {
-      controls.target.copy(zoomDest.target); camera.position.copy(zoomDest.pos); zoomDest = null;
+    if (zoomDest.fov) { camera.fov += (zoomDest.fov - camera.fov) * 0.25; camera.updateProjectionMatrix(); }
+    if (camera.position.distanceTo(zoomDest.pos) < modelSize * 1e-4 && controls.target.distanceTo(zoomDest.target) < modelSize * 1e-4 && (!zoomDest.fov || Math.abs(camera.fov - zoomDest.fov) < zoomDest.fov * 1e-3)) {
+      controls.target.copy(zoomDest.target); camera.position.copy(zoomDest.pos); if (zoomDest.fov) { camera.fov = zoomDest.fov; camera.updateProjectionMatrix(); } zoomDest = null;
     }
   }
   controls.update();
+  if (dist2d) {                                              // 2B: fare tekerleği/pinch kamerayı yaklaştırmaz; aynı etkiyi görüş açısıyla verir
+    const off = camera.position.clone().sub(controls.target), d = off.length();
+    if (d > 0 && Math.abs(d - dist2d) > dist2d * 1e-5) {
+      const tt = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * d / dist2d;
+      camera.fov = Math.min(20, Math.max(1e-5, THREE.MathUtils.radToDeg(2 * Math.atan(tt))));
+      camera.position.copy(controls.target).addScaledVector(off.divideScalar(d), dist2d); camera.updateProjectionMatrix();
+    }
+  }
   { const dist = camera.position.distanceTo(controls.target);   // yakın zoomda kesilme olmasın
-    const nn = Math.max(dist * 0.004, modelSize * 1e-7, 1e-5), ff = dist + modelSize * 1.5;
+    const nn = dist2d ? Math.max(dist - modelSize * 1.3, dist * 0.02) : Math.max(dist * 0.004, modelSize * 1e-7, 1e-5), ff = dist2d ? dist + modelSize * 1.3 : dist + modelSize * 1.5;
     if (Math.abs(nn - camera.near) > nn * 0.05 || Math.abs(ff - camera.far) > ff * 0.05) { camera.near = nn; camera.far = ff; camera.updateProjectionMatrix(); } }
   refreshVP(); occPrepare();
   updateLabels3D();
@@ -3749,7 +3772,7 @@ window.__hc = {
   state: () => ({ origin, SN, picked, mode, layerVis }),
   setSnap: (id, on) => { SNAP[id].on = on; },
   setMode: (m) => { mode = m; $('selMode').value = m; applyMode(); },
-  commit: (pt) => commitPick(pt), setPivot, tick: () => { if (zoomDest) { controls.target.copy(zoomDest.target); camera.position.copy(zoomDest.pos); zoomDest = null; } },
+  commit: (pt) => commitPick(pt), setPivot, tick: () => { if (zoomDest) { controls.target.copy(zoomDest.target); camera.position.copy(zoomDest.pos); if (zoomDest.fov) { camera.fov = zoomDest.fov; camera.updateProjectionMatrix(); } zoomDest = null; } },
   pickAt: (x, y) => pickObjectAt(x, y), select: selectObj, zoomObj: zoomToObj, sel: () => selObj, objMode: () => objMode, setObjMode, setTool, tool: () => tool,
   camDist: () => camera.position.distanceTo(controls.target),
   target: () => controls.target.toArray(),
@@ -3768,8 +3791,9 @@ $('tView').onclick = () => { setMode2d(false); aplSpace = false; aplUi(); showHo
 const MODE_TXT3D = {}; Array.from($('selMode').options).forEach(o => { MODE_TXT3D[o.value] = o.textContent; });
 const MODE_TXT2D = { edged: 'Gölgeli + Kenar', shaded: 'Gölgeli', wire: 'Tel Kafes', ghost: 'Hayalet', xray: 'Röntgen' };
 const HINT3D = $('hint').innerHTML;
-function applyView2d(v) {                 // 2B: sabit yön (Üst/Alt/Ön/Arka/Sağ/Sol) ya da 3B serbest hareket
+function applyView2d(v) {                 // 2B: sabit yön (Üst/Alt/Ön/Arka/Sağ/Sol) ya da 3D serbest hareket
   const free = v === 'serbest', A = VIEW2D[v];
+  dist2d = 0; zoomDest = null;
   camera.fov = free ? 45 : 3; camera.updateProjectionMatrix();
   controls.enableRotate = free;
   controls.minPolarAngle = free ? 0 : A[0]; controls.maxPolarAngle = free ? Math.PI : A[0];
@@ -3778,14 +3802,21 @@ function applyView2d(v) {                 // 2B: sabit yön (Üst/Alt/Ön/Arka/S
   controls.mouseButtons.LEFT = free || !m2d ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
   controls.touches.ONE = free || !m2d ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN;
 }
+let nearSaved = null;
+function nearChip(v) {                         // 2D'de Near (çizgi üzerinde en yakın nokta) açık gelir; 3D'ye dönünce eski hâline döner
+  const i = SNAPS.findIndex(x => x.id === 'near'), ch = $('snapbar').children[i + 1];
+  if (v === null) { if (nearSaved === null) return; v = nearSaved; nearSaved = null; } else if (nearSaved === null) nearSaved = SNAP.near.on;
+  SNAP.near.on = v; if (ch) ch.classList.toggle('on', v); hover = null;
+}
 function setMode2d(on) {
   on = !!on; if (m2d === on) return;
+  nearChip(on ? true : null);
   m2d = on; document.documentElement.classList.toggle('m2d', on);
   scene.background.set(on ? 0x3b414d : 0xd5dbe2);
   view2d = 'ust'; $('selView2d').value = 'ust';
   applyView2d(on ? 'ust' : 'serbest');
   Array.from($('selMode').options).forEach(o => { o.textContent = (on ? MODE_TXT2D : MODE_TXT3D)[o.value] || o.textContent; });
-  const bf = document.querySelector('#bar .bfull'); if (bf) bf.textContent = on ? 'HALİL COŞKUN 2B ' : 'HALİL COŞKUN 3DM ';
+  const bf = document.querySelector('#bar .bfull'); if (bf) bf.textContent = on ? 'HALİL COŞKUN 2D ' : 'HALİL COŞKUN 3DM ';
   $('hint').innerHTML = on ? '<b>DXF dosyası açın</b>Üstteki “Dosya Aç” düğmesiyle bir DXF,<br>HC3DM veya 3DM dosyası seçin.' : HINT3D;
   if (curShown) { try { showResult(curShown, curShownName, 0); if (on && tool === 'obj') setTool('xyz'); } catch (_) {} }
   else { try { fit(); } catch (_) {} }
@@ -4433,90 +4464,9 @@ $('tCnv').onclick = cnvOpen;
 })();
 
 
-const TSB = {
-  leica: { name: 'Leica', note: 'FlexLine (TS02/06/09/10), Viva, Nova ve Captivate yazılımı için genel anlatım. Menü adları modele göre değişir.', sec: [
-    ['🔧 Kurulum', 'Cihazı merkezleyip düzeçleyin (genel rehber, bölüm 2).<ol><li>Alet yüksekliği, prizma türü ve yüksekliği, sıcaklık/basıncı girin.</li><li><b>Captivate:</b> “TS Setups” bölümünde <b>bilinen geriye bakış</b>, yön verme, <b>serbest istasyon (resection)</b>, yükseklik aktarımı ve otomatik kurulum yöntemleri var.</li><li><b>FlexLine:</b> istasyon kurma ve <b>Free Station</b> (serbest istasyon) programları menüde bulunur.</li><li>Kurulum sonunda geriye bakışa bir kontrol ölçüsü alın.</li></ol>'],
-    ['📡 Bağlantı (kontrolcü ↔ cihaz)', '<ol><li>Cihazda ve kontrolcüde Bluetooth’u açın.</li><li>Captivate’te kontrolcüde cihazı seçip eşleyin. CS35 tablet, radyo kolu (CTR35) ile ya da kolsuz bağlanabilir.</li><li>FlexLine kılavuzunda “Working with Bluetooth” bölümü var; cihazın Bluetooth ayarını oradan yapın.</li><li>Bağlanamazsa: iki cihazın da Bluetooth açık olduğundan ve aynı eşleşmeyi kullandığından emin olun.</li></ol>'],
-    ['📐 Röleve (detay) alma', '<ol><li>Yeni bir <b>iş (job)</b> oluşturun, koordinat sistemini ve birimleri ayarlayın.</li><li>İstasyonu kurun (yukarıdaki yöntemlerden biri).</li><li>Ölçü ekranında nokta numarasını/kodunu ve prizma yüksekliğini girin, hedefi ölçün ve kaydedin.</li><li>Arada geriye bakışı kontrol edin; bitişte de kontrol edin.</li></ol>'],
-    ['📍 Aplikasyon', '<ol><li>Aplikasyon noktalarını işe yükleyin (aşağıda “Dosya alma”).</li><li>İstasyonu kurun, <b>Stakeout</b> programını açın, noktayı seçin.</li><li>Ekrandaki yön ve mesafe farkıyla jalonu yönlendirin; fark sıfıra yaklaşınca işaretleyin ve kontrol ölçüsü alın.</li></ol>'],
-    ['🎯 Kalibrasyon (Check &amp; Adjust)', 'Cihaz menüsünde <b>Check &amp; Adjust</b> (FlexLine: Tools/Settings; bazı modellerde Settings → TS Instrument) bulunur. Elektronik olarak şu hatalar belirlenir: yatay kolimasyon (line-of-sight), düşey indeks, kompansatör indeksi, bazı modellerde ayak (tilting) ekseni.<ol><li>Cihazı düzeçleyin; hedef olarak <b>yaklaşık 100 m veya daha uzakta</b>, cihazla yaklaşık aynı yükseklikte temiz bir <b>Leica yuvarlak prizma</b> kullanın (360° prizma değil).</li><li>Cihazın ortam sıcaklığına alışmasını bekleyin (en az yaklaşık 15 dakika; sıcaklık farkı büyükse daha uzun). Doğrudan güneşten koruyun.</li><li>Hedefe iyi nişan alın; <b>I. ve II. konumda</b> ölçü alın (ekrandaki yönlendirmeyi izleyin).</li><li>Eksen eğikliği (tilting) kontrolü için hedefi yataydan yaklaşık 27° yukarı/aşağıya yerleştirmeniz istenir.</li><li>Sonuçlar kabul edilebilir aralıktaysa kaydedin.</li></ol><div class="warn">Son kalibrasyona göre sıcaklık farkı büyükse (model kılavuzunda 10 °C ya da 20 °C verilir) yeniden kalibre edin. Hassas işte yetkili servis kontrolü önerilir.</div>'],
-    ['📤 Dosya aktarma (cihazdan almak)', '<b>FlexLine:</b> Transfer → Data Export → “USB-Stick”; iş (job) USB belleğin <b>\\JOBS</b> klasörüne yazılır, ASCII gibi biçimi ve dosya adını seçersiniz. Ek yazılım gerekmez.<br><b>Captivate:</b> işe dokunun → <b>Export</b>. ASCII (txt) dışa aktarmada sütun sırası <b>P, N, E, Z, D</b> (nokta, <b>kuzey, doğu</b>, kot, kod) olarak görünür.<div class="warn">Bizim uygulama <b>E N</b> sırası bekler (no E N Z). Sütun sırası N E ise önce Export ayarında sırayı E N yapın ya da dosyada sütunları değiştirin.</div>'],
-    ['📥 Dosya alma (cihaza yüklemek)', '<b>Captivate:</b> noktaları içeren dosyayı <b>SD karta</b> kopyalayın, işte <b>Import</b>’u seçin. ASCII, DXF/DWG gibi biçimler desteklenir; mevcut işe ekleyebilir ya da yeni iş oluşturabilirsiniz.<br><b>FlexLine:</b> dosyayı USB belleğe koyup cihazda Transfer menüsünden içe aktarın (menü adı sürüme göre değişebilir).<br>Dosya hazırlığı: bu uygulamada <b>Aplikasyon Hazırla</b> ile TXT/CSV/DXF çıkarın. Koordinat sistemi cihazdaki işle aynı olmalı.']
-  ] },
-  trimble: { name: 'Trimble', note: 'Trimble Access yazılımı (S, C, M serisi, SX/VX) için genel anlatım.', sec: [
-    ['🔧 Kurulum', 'Cihazı merkezleyip düzeçleyin. Trimble Access’te Ölçü ya da Aplikasyon menüsünden <b>Station setup</b> seçeneklerinden biri kullanılır:<ul><li><b>Station setup:</b> tek geriye bakışla standart kurulum.</li><li><b>Station setup plus:</b> birden fazla geriye bakış ve kalite kontrolü için.</li><li><b>Resection:</b> bilinmeyen noktadan, bilinen noktalara bakarak kurulum (serbest istasyon).</li></ul>Bir önceki kurulumu kullanıyorsanız (Use last), başlangıçta geriye bakışa <b>kontrol ölçüsü (checkshot)</b> alın.'],
-    ['📡 Bağlantı (kontrolcü ↔ cihaz)', 'Access’te <b>Connections</b> bölümünde Bluetooth, radyo ve Wi-Fi bağlantıları bulunur.<ol><li><b>Bluetooth:</b> Bluetooth ayarından cihazı seçin ve eşleyin.</li><li><b>Radyo:</b> Radyo ayarlarında cihaz modelini seçin; cihazdaki <b>radyo kanalı</b> ve <b>Network ID</b>’yi girin.</li><li><b>Auto-connect:</b> Otomatik bağlantı sekmesinde cihazı açarsanız sonraki seferde kendiliğinden bağlanır.</li></ol>'],
-    ['📐 Röleve (detay) alma', '<ol><li>Yeni bir <b>Job</b> oluşturun: koordinat sistemi ve birimleri seçin. Kontrol noktaları CSV ise <b>Linked files</b> ile işe bağlayabilirsiniz.</li><li>Cihaza bağlanın, istasyonu kurun.</li><li><b>Measure</b> menüsünde nokta adı/kodunu, hedef (prizma) türünü ve yüksekliğini girip ölçün.</li><li>Aralıkla geriye bakışı kontrol edin.</li></ol>'],
-    ['📍 Aplikasyon', 'Noktalar işte yoksa önce içe aktarın. Sonra: <b>Stakeout → Points → Add</b> ile noktaları ekleyin, istasyonu kurun, noktayı seçip navigasyon ekranındaki farklara göre jalonu yönlendirin. Noktalar TXT/CSV dosyasından da getirilebilir; nokta adlarını not edin.'],
-    ['🎯 Kalibrasyon', 'Kolimasyon ve kalibrasyon rutinleri cihazın düzeltme (Adjustments) bölümündedir. Access’te cihaza bağlıyken <b>Instrument functions</b> (cihaz işlevleri) menüsünde ilgili bölümü açın. Genel adım: iyi bir hedefe I. ve II. konumda ölçü alıp farkın yazılım tarafından hesaplanmasını beklemek. Ayrıntı için Trimble Access ve cihaz kılavuzuna bakın.<div class="warn">Yanlış kalibrasyon bütün ölçüleri bozar. Emin değilseniz yetkili servise yaptırın.</div>'],
-    ['📤 Dosya aktarma (cihazdan almak)', 'Access’te <b>Job → Export</b> ile verileri farklı dosya biçimlerinde (ofis işlemleri için) dışa aktarırsınız. Dosyayı USB belleğe ya da ağ klasörüne kaydedin. Verileri <b>Trimble Sync Manager</b> ile bulutla da paylaşabilirsiniz.<div class="warn">CSV sütun sırasına dikkat: Trimble “N-E” (kuzey, doğu) ve “E-N” (doğu, kuzey) biçimlerini ayrı sunar. Bizim uygulama <b>E N</b> bekler.</div>'],
-    ['📥 Dosya alma (cihaza yüklemek)', '<ol><li>Dosyayı kontrolcüye USB ile, ağ üzerinden ya da kabloyla aktarın.</li><li>Access’te <b>Job</b> menüsünü açın, işi seçin ve <b>Import</b>’a dokunun.</li><li>Dosya biçimini seçin: <b>CSV Grid points E-N</b> (Ad, Doğu, Kuzey, Kot, Kod) ya da N-E. TXT/CSV olabilir.</li><li>Dosyayı seçin, <b>Field delimiter</b> (ayırıcı) olarak dosyanıza uyanı seçin: virgül, noktalı virgül, iki nokta, <b>boşluk</b> ya da sekme.</li><li>Aynı adlı nokta varsa ne yapılacağını seçin. Kontrol noktaları için <b>Import points as control</b> kutusunu işaretleyin.</li><li>Android kontrolcüde USB için izin istenirse onaylayın.</li></ol>Bu uygulamanın <b>no E N Z</b> TXT dosyası için: biçim “CSV Grid points E-N”, ayırıcı “boşluk”.']
-  ] },
-  topcon: { name: 'Topcon', note: 'GM, ES, OS, GT serileri ve MAGNET Field yazılımı için genel anlatım.', sec: [
-    ['🔧 Kurulum', 'Cihazı merkezleyip düzeçleyin, alet yüksekliğini ölçün. MAGNET Field’de <b>Setup → Backsight</b> ile:<ol><li>Alet noktasının adını ve alet yüksekliğini (HI) girin.</li><li>Geriye bakış için <b>iki bilinen nokta</b> ya da <b>bir bilinen nokta ve bilinen yön</b> girin.</li><li>Geriye bakış prizmasını ölçün; kurulum tamamlanır.</li></ol>'],
-    ['📡 Bağlantı (kontrolcü ↔ cihaz)', 'Topcon cihazları Bluetooth ile kontrolcüye bağlanır (GM-50 kılavuzunda “Wireless Communication using Bluetooth”).<ol><li>Cihazın Bluetooth’unu açın.</li><li>MAGNET Field’de bağlantı ekranından cihazı seçin ve bağlanın.</li><li>Kablo kullanıyorsanız cihaz portu ile kontrolcüyü bağlayıp doğru bağlantı türünü seçin.</li></ol>'],
-    ['📐 Röleve (detay) alma', '<ol><li>MAGNET Field’de yeni <b>Job</b> oluşturun.</li><li><b>Setup → Backsight</b> ile istasyonu kurun.</li><li>Ölçü ekranında nokta adı ve prizma yüksekliğini girip ölçün ve kaydedin.</li><li>Gerektikçe geriye bakış kontrolü yapın.</li></ol>'],
-    ['📍 Aplikasyon', 'Noktalar işte yüklüyse istasyonu kurun, <b>Stakeout</b> bölümünden noktayı seçin, ekrandaki yön/mesafe farklarına göre jalonu yönlendirin; sonra işaretleyip kontrol ölçüsü alın. OS/GT serisinde yönlendirme ışığı (guide light) yardımcı olabilir.'],
-    ['🎯 Kalibrasyon', 'Cihaz kılavuzundaki <b>Checks and Adjustments</b> (kontrol ve ayar) bölümünü izleyin. Genel olarak şunlar kontrol edilir: tüp ve küresel düzeç, optik çekül, kolimasyon (yatay), düşey indeks, kompansatör. Kontrol yöntemi: uzak bir hedefe I. ve II. konumda okuma alıp farka bakmak.<div class="warn">Düzeç ve optik ayar mekaniktir; emin değilseniz yetkili servis. Elektronik ayarı kılavuzdaki adımlarla yapın.</div>'],
-    ['📤 Dosya aktarma (cihazdan almak)', '<ul><li><b>Topcon Link</b> ile cihazdaki dosyaları bilgisayara alabilirsiniz (“Import from Total Station”). Windows Gezgini ile de olur.</li><li>USB girişli modellerde (örn. ES serisi) USB belleğe de yazılabilir.</li><li>Hafıza kartı kullanan modellerde kartı bilgisayara takıp “Import from Memory Card” gibi çalışır.</li></ul>'],
-    ['📥 Dosya alma (cihaza yüklemek)', '<ul><li>Bilgisayardan cihaza gönderim: <b>Topcon Link</b> ile ya da Windows Gezgini ile (“Exporting to a Total Station”).</li><li>MAGNET Field’de TXT/CSV nokta dosyasını <b>Job</b> menüsünden içe aktarın; sütun sırasını (Ad, E, N, Z) seçin.</li></ul>Dosya hazırlığı: bu uygulamada <b>Aplikasyon Hazırla</b> ile TXT/CSV çıkarın.']
-  ] },
-  sokkia: { name: 'Sokkia', note: 'iM serisi ve SET serisi için genel anlatım. Sokkia, Topcon markası altında; MAGNET Field ile de çalışır.', sec: [
-    ['🔧 Kurulum', 'Cihazı merkezleyip düzeçleyin. iM serisinde koordinat ölçümü menüsünde:<ol><li><b>Instrument station data ve azimut açısı girişi:</b> alet noktası koordinatını ve geriye bakış yönünü girersiniz.</li><li><b>Serbest istasyon (resection):</b> bilinen noktalara ölçerek alet noktası koordinatını hesaplatırsınız.</li></ol>Kurulumdan sonra geriye bakışı kontrol edin.'],
-    ['📡 Bağlantı (kontrolcü ↔ cihaz)', 'iM cihazları <b>Bluetooth</b>, RS232C ve USB destekler.<ol><li>Bluetooth’ta iM her zaman <b>“Slave”</b>, eşleştirilen kontrolcü <b>“Master”</b> olur.</li><li>Cihazın iletişim ayarında (<b>Comms setup</b>) <b>Bluetooth</b>’u seçin; ekranda görünen <b>BD_ADDR</b>’yi kontrolcüde eşleşen cihaz olarak kaydedin.</li><li>İletişim türünü seçin: <b>S-Type</b> (genelde) ya da GTS komutlu cihazlar için <b>T-Type</b>. Ayarları kontrolcü programının önerisine göre yapın.</li></ol><div class="warn">Bluetooth bağlıyken iletişim ayarını değiştirirseniz bağlantı kesilir.</div>'],
-    ['📐 Röleve (detay) alma', '<ol><li>Yeni <b>JOB</b> seçin/oluşturun, istasyonu kurun.</li><li>Koordinat ölçümü (3-B) ya da kayıt menüsünden nokta adı, prizma yüksekliği ve ölçü girin; kaydedin.</li><li>Kayıt menüsü alet noktası ve geriye bakış verilerini de saklar.</li></ol>'],
-    ['📍 Aplikasyon', 'Bilinen nokta koordinatları cihaza yüklenmişse aplikasyon (stake-out) menüsünden noktayı seçin, ekrandaki açı ve mesafe farklarına göre jalonu yönlendirin; işaretleyip kontrol edin.'],
-    ['🎯 Kalibrasyon', 'Kılavuzdaki “Checks and adjustments” bölümünü izleyin: düzeçler, optik çekül, kolimasyon ve düşey indeks. Cihazlarda alet sabiti (instrument constant) ve atmosfer düzeltmesi de ayarlanır. Emin değilseniz yetkili servis.'],
-    ['📤 Dosya aktarma (cihazdan almak)', '<ul><li><b>USB bellek:</b> iM’de USB bellek takılıyken <b>JOB verisini USB belleğe kaydet</b> seçeneği vardır (USB bellek en çok yaklaşık 32 GB).</li><li><b>Bilgisayar:</b> veri çıkışı için kablo (RS232C/USB) kullanılır. Cihazdaki <b>T-Type/S-Type</b> seçimini yazılımla aynı yapın.</li></ul>'],
-    ['📥 Dosya alma (cihaza yüklemek)', '<ul><li><b>USB bellekten:</b> “USB bellekteki veriyi iM’ye yükle” (Loading data in USB flash drive to the iM) seçeneğiyle nokta dosyasını içeri alırsınız.</li><li><b>Bilgisayardan:</b> iM bilgisayara bağlıyken veri modunda <b>Known data</b> (bilinen nokta) seçip dışarıdan koordinat girişi yapabilirsiniz.</li></ul>']
-  ] },
-  south: { name: 'South', note: 'South NTS, N serisi ve Android tabanlı NS30 / N7 / N9 gibi modeller için genel anlatım. Eski ve yeni modellerde menüler farklıdır.', sec: [
-    ['🔧 Kurulum', '<b>Yeni modeller (NS30 vb.):</b> Kurulum menüsünde <b>çoklu yönlendirme</b>, yükseklik aktarımı, <b>geriye bakış kontrolü</b>, <b>resection</b> ve <b>serbest istasyon</b> seçenekleri bulunur.<br><b>Eski modeller (NTS):</b> veri toplama menüsünde dosya seçilir, sonra <b>alet noktası (occupied point)</b> ve <b>geriye bakış noktası (backsight)</b> girilir.<br>Önce cihazı merkezleyip düzeçleyin.'],
-    ['📡 Bağlantı (kontrolcü / bilgisayar ↔ cihaz)', '<ul><li><b>Bluetooth:</b> yeni modellerde Bluetooth menüsünden cihazı seçin, çıkan bağlantı isteğini onaylayın.</li><li><b>Kabloyla bilgisayara:</b> veri kablosu sürücüsünü bilgisayara kurun; bağlayınca bilgisayar bir seri port (COM) numarası verir. PC-PORT gibi programda bu portu seçin.</li><li>Cihazda ve programda aynı <b>baud</b> (iletişim hızı) olmalı.</li></ul>'],
-    ['📐 Röleve (detay) alma', '<ol><li>Veri toplama menüsünde ölçü dosyasını (ve gerekirse koordinat dosyasını) seçin.</li><li>Alet noktası ve geriye bakış noktasını girin.</li><li>Nokta adı, prizma yüksekliği girip ölçün ve belleğe kaydedin.</li></ol>'],
-    ['📍 Aplikasyon', 'Yeni modellerde <b>Stake Out → Point</b> (nokta) ve <b>CAD Stake Out</b> seçenekleri var. Eski modellerde “Layout” menüsünde koordinat dosyasını seçin, noktayı çağırıp ekrandaki farklarla yönlendirin.'],
-    ['🎯 Kalibrasyon', 'Kılavuzdaki kontrol/ayar bölümünü izleyin: düzeçler, optik çekül, yatay kolimasyon, düşey indeks ve (varsa) kompansatör. Uzak bir hedefe I. ve II. konumda okuma alın; fark kabul sınırının üstündeyse ayar yapın. Emin değilseniz bayi/servis.'],
-    ['📤 Dosya aktarma (cihazdan almak)', '<ul><li><b>Eski modeller:</b> PC-PORT programı ile ölçü verisini (*.MEA) bilgisayara aktarın; CSV ile kopyala/yapıştır da yapılabilir.</li><li><b>Yeni (Android) modeller:</b> Dışa aktarılan veri <b>Micro SD</b>, <b>USB OTG</b> ya da <b>Bluetooth</b> ile alınır. Dosya yöneticisinden bakın; varsayılan Export klasörü cihazın iç belleğindedir.</li></ul>'],
-    ['📥 Dosya alma (cihaza yüklemek)', '<ul><li><b>Eski modeller:</b> bilgisayarda koordinat dosyası hazırlayıp PC-PORT ile cihaza <b>içe aktarın</b> (Import). Cihazda Dosya yöneticisi → İçe aktar (Import) menüsünde koordinat dosyası gerekir.</li><li><b>Yeni modeller:</b> dosyayı Micro SD, USB OTG ya da Bluetooth ile gönderip dosya yöneticisinden içe aktarın.</li></ul>Dosya hazırlığı: bu uygulamada <b>Aplikasyon Hazırla</b> ile TXT/CSV çıkarın; cihazın beklediği sütun sırasını kılavuzdan kontrol edin.']
-  ] },
-  kolida: { name: 'Kolida', note: 'KTS-442/462/470 ve CTS serileri için genel anlatım. Kolida ile South birbirine yakın menü mantığı kullanır.', sec: [
-    ['🔧 Kurulum', 'Cihazı merkezleyip düzeçleyin. Kılavuzda “alet noktası verisi girişi” bölümünde alet noktası koordinatı girilir; <b>kayıtlı koordinat verisinden okuyarak</b> da seçebilirsiniz. Sonra geriye bakış noktası girilir ve ölçülür.'],
-    ['📡 Bağlantı (kontrolcü / bilgisayar ↔ cihaz)', '<ul><li>Bazı modeller <b>Bluetooth</b> destekler (örn. KTS-462: renkli ekran, sıcaklık/basınç sensörü, Bluetooth).</li><li>Bazı modellerde <b>Ksurvey</b> gibi bir uygulama ile grafik aplikasyon yapılır.</li><li>Kablolu bağlantıda cihaz bilgisayara bağlanınca seri port ya da USB olarak görünür.</li></ul>'],
-    ['📐 Röleve (detay) alma', '<ol><li>Ölçü dosyasını seçin, alet ve geriye bakış noktasını girin.</li><li>Nokta adı ve prizma yüksekliğini girip ölçün ve kaydedin.</li><li>Geriye bakışı arada kontrol edin.</li></ol>'],
-    ['📍 Aplikasyon', 'CTS serisi kılavuzunda <b>koordinat aplikasyonu</b>, <b>açı/mesafe aplikasyonu</b> ve <b>referans çizgisi aplikasyonu</b> bulunur. Koordinat dosyasından noktayı seçip ekrandaki farklarla yönlendirin.'],
-    ['🎯 Kalibrasyon', 'Kılavuzdaki kontrol/ayar bölümünü izleyin: düzeçler, optik çekül, yatay kolimasyon, düşey indeks. Emin değilseniz bayi/servis.'],
-    ['📤 Dosya aktarma (cihazdan almak)', 'KTS-462 gibi bazı modellerde cihaz bilgisayara bağlanınca <b>bir flaş bellek gibi tanınır</b>; ölçü dosyalarını doğrudan kopyalayabilirsiniz. Diğer modellerde bilgisayara kabloyla ve iletişim yazılımıyla aktarılır.'],
-    ['📥 Dosya alma (cihaza yüklemek)', 'Cihaz flaş bellek gibi tanınıyorsa koordinat dosyasını (TXT/CSV) cihazın ilgili klasörüne kopyalayın. Cihazda dosya yönetiminden koordinat dosyasını seçin. Sütun sırasını (nokta, N, E, Z ya da E, N, Z) kılavuzdan kontrol edin.']
-  ] }
-};
-function tsMain() {
-  const D = (t, body, open) => '<details class="tsd"' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="tb">' + body + '</div></details>';
-  openSheet('<h2>📘 Total Station Rehberi <span class="x">✕</span></h2>' +
-    '<div class="msg">Önce <b>cihaz markanızı</b> seçin; kurulum, bağlantı, röleve, kalibrasyon ve dosya aktarma anlatımı orada. Menü adları cihaz modeline ve yazılım sürümüne göre değişir; ayrıntı için cihazın kılavuzu esastır. Bu rehber bilgilendirme amaçlıdır, resmî kılavuz yerine geçmez; marka ve model adları sahiplerine aittir.</div>' +
-    '<div class="tsbr">' + Object.keys(TSB).map(k => '<button class="go alt" data-b="' + k + '">' + TSB[k].name + '</button>').join('') + '</div>' +
-    '<label style="margin-top:14px">Genel rehber (her marka için)</label>' +
-    D('1. Başlamadan önce (kontrol listesi)', '<ul><li>Pil dolu mu, hafıza/kart yeterli mi?</li><li><b>Prizma sabiti</b> doğru mu? Kullandığınız prizmaya göre girilmeli.</li><li><b>Sıcaklık ve basınç</b> (hava düzeltmesi) girildi mi?</li><li><b>Koordinat sistemi:</b> cihazdaki iş ile projeniz aynı olmalı (ITRF96 mı ED50 mi, hangi dilim/orta meridyen). Emin değilseniz ana ekrandaki <b>Koordinat Dönüşümü</b>nü kullanın.</li><li>Kontrol (poligon) noktalarının koordinatları elinizde mi?</li><li>Alet ve prizma yüksekliğini nasıl ölçeceğinizi belirleyin (metre, aynı yöntem).</li></ul>', true) +
-    D('2. Cihazı kurma (merkezleme ve düzeçleme)', '<ol><li>Üçayağı noktanın üzerine, başı yaklaşık yatay olacak şekilde açın; bir ayağı yere sabitleyin.</li><li>Tribrak ve cihazı üçayağa merkez vidasıyla sıkıca bağlayın.</li><li><b>Optik ya da lazer çekülle</b> noktaya merkezleyin (ayakları oynatarak).</li><li>Üçayağın ayak boylarını ayarlayarak <b>kaba düzeçleme</b> (küresel düzeç) yapın.</li><li>Ayak vidalarıyla <b>ince düzeçleme</b> yapın (elektronik düzeç).</li><li>Çekülün hâlâ noktada olduğunu kontrol edin; kaydıysa tribraki gevşetip kaydırın ve düzeci yeniden kontrol edin.</li><li>Alet yüksekliğini ölçün ve not edin.</li></ol><div class="warn">Merkezleme hataları bütün ölçülere taşınır; bu adıma zaman ayırın.</div>') +
-    D('3. İstasyon kurma', '<b>A) Bilinen nokta + geriye bakış (en yaygın)</b><ol><li>Cihaz koordinatı bilinen noktada; ikinci bir bilinen noktaya (geriye bakış) bakılır.</li><li>Alet noktası, geriye bakış noktası, alet ve prizma yüksekliği girilir.</li><li>Geriye bakış ölçülür; cihaz yönünü (azimut) buna göre ayarlar.</li><li><b>Kontrol:</b> geriye bakışa ölçülen mesafe ve kot, bilinen koordinatlardan hesaplanan değerle uyuşmalı.</li></ol><b>B) Serbest istasyon (resection)</b><ol><li>Cihazı uygun bir yere, koordinatı bilinmeyen noktaya kurun.</li><li>Koordinatı bilinen <b>en az 2, tercihen 3–4 noktaya</b> ölçün.</li><li>Cihaz kendi koordinatını hesaplar; <b>kalan hatalara (artıklara)</b> bakın, büyük olanı yeniden ölçün veya çıkarın.</li><li>Bilinen noktaların birbirine göre açısı yaklaşık 45°–135° olursa geometri iyi olur.</li></ol><div class="warn">Önceki kurulumu kullanıyorsanız, çalışmaya başlarken geriye bakışa mutlaka bir <b>kontrol ölçüsü</b> alın.</div>') +
-    D('4. Detay alma (ölçüm)', '<ol><li>Jalon düzeci ile jalonu dik tutun; prizma yüksekliğini cihaza doğru girin.</li><li>Her noktaya numara ya da kod verin.</li><li>Çalışırken arada <b>geriye bakışı kontrol edin</b> (yaklaşık her 40 ölçüde bir ya da cihaz hareket etmiş olabilirse) ve düzeci gözden geçirin.</li><li>Bitirince tekrar geriye bakışa kontrol ölçüsü alın.</li></ol>') +
-    D('5. Aplikasyon (nokta çıkarma / stakeout)', '<ol><li>Bu uygulamada <b>Aplikasyon Hazırla – APL-TXT</b> ile noktaları seçip TXT (<b>no E N Z</b>) olarak kaydedin.</li><li>Dosyayı cihaza/saha kontrolörüne aktarın. <b>Sütun sırasını kontrol edin</b> (bazı sistemler N E sırası bekler).</li><li>Cihazda istasyonu kurun, <b>Stakeout (aplikasyon)</b> menüsünden noktayı seçin.</li><li>Ekrandaki ileri-geri / sağ-sol farklarına göre jalonu yönlendirin; fark sıfıra yaklaşınca zemini işaretleyin.</li><li>İşaretlenen noktayı <b>kontrol ölçüsü</b> ile doğrulayıp not alın (numara, fark).</li><li>Aplikasyondan sonra TXT/DXF/PDF raporunu bu uygulamada <b>Rapor PDF</b> ile oluşturun.</li></ol>') +
-    D('6. Marka notları', '<b>Leica (Captivate):</b> “TS Setups” bölümünde bilinen geriye bakış, yön verme, serbest istasyon (resection) ve otomatik kurulum yöntemleri bulunur.<br><br><b>Trimble (Access):</b> Ölçü ya da aplikasyon menüsünden <b>Station setup</b> (tek geriye bakış), <b>Station setup plus</b> (birden fazla geriye bakış ve kalite kontrolü) ve <b>Resection</b> (bilinmeyen noktadan) seçenekleri vardır. Önceki kurulumu kullanıyorsanız (Use last) başta geriye bakışa kontrol ölçüsü alın.<br><br><b>Topcon / Sokkia (MAGNET Field):</b> <b>Setup &gt; Backsight</b> ile alet noktası, alet yüksekliği ve geriye bakış girilir. Geriye bakış için iki bilinen nokta ya da bir bilinen nokta ve bilinen yön gerekir.<br><br><b>South / Kolida / diğer:</b> menü adları modele göre değişir. Genel mantık aynıdır: alet noktası + geriye bakış (ya da serbest istasyon) → ölçü / aplikasyon. Cihazınızın kılavuzundaki “station setup / stakeout” bölümüne bakın.') +
-    D('7. Sık yapılan hatalar', '<ul><li>Prizma sabiti ya da prizma/alet yüksekliği yanlış.</li><li>Cihaz ile proje arasında <b>koordinat sistemi, dilim ya da datum (ED50/ITRF96) farkı</b>.</li><li>Sıcaklık/basınç girilmemiş.</li><li>Düzeç ya da merkezleme sonradan bozulmuş (ayak kaymış, çekül kaymış).</li><li>Geriye bakış noktası ya da kontrol noktası yerinden oynamış, kontrol edilmemiş.</li><li>Tek noktaya dayanmak; mümkünse ikinci bir noktayla kontrol edin.</li><li>Dosyada E ve N sütunlarının yer değiştirmesi (E N ↔ N E).</li></ul>') +
-    '<div class="msg">Eksik ya da yanlış bulduğunuz bir şey olursa söyleyin, düzeltelim.</div>');
-  document.querySelectorAll('.tsbr button').forEach(b => { b.onclick = () => tsBrand(b.dataset.b); });
-}
-function tsBrand(k) {
-  const B = TSB[k], D = (t, body) => '<details class="tsd"><summary>' + t + '</summary><div class="tb">' + body + '</div></details>';
-  openSheet('<h2><span id="tsBack" style="cursor:pointer;padding:0 6px">←</span> ' + B.name + ' <span class="x">✕</span></h2>' +
-    '<div class="msg">' + B.note + '</div>' +
-    B.sec.map(x => D(x[0], x[1])).join('') +
-    '<button class="go alt" id="tsBack2">← Marka listesi</button>');
-  $('tsBack').onclick = $('tsBack2').onclick = tsMain;
-}
-$('tTs').onclick = tsMain;
 
 /* =============================== ÇEVRİMDIŞI ÇALIŞMA =============================== */
-const OFF_C = 'hc3dm-cache', OFF_VER = 'v112';
+const OFF_C = 'hc3dm-cache', OFF_VER = 'v117';
 const offKey = () => location.origin + location.pathname;
 async function offState() {
   if (!/^https?:$/.test(location.protocol)) return { k: 'file', t: 'Bu dosya bilgisayardan açılmış. Çevrimdışı mod yalnız internet adresinde (GitHub) çalışır.' };
@@ -5178,7 +5128,7 @@ function cvtOpen() {
     try { bx.scrollIntoView({ block: 'nearest' }); } catch (_) {}
   };
   const wA = ['Orijinal .3dm dosyanız değişmez; onu saklayın.', 'Yüzeyler üçgen ağa (mesh) çevrilir. Kesin ölçü için orijinal dosyayı kullanın.'].concat(touch ? ['200 MB üzeri dosyalarda telefonun belleği yetmeyebilir; bilgisayarda yapın.'] : []);
-  const wB = ['Önce AutoCAD’de <b>SAVEAS → AutoCAD 2018 DXF</b> ile kaydedin. <b>DWG</b> doğrudan okunamaz.', '<b>3B katı (3DSOLID)</b> nesneler çevrilmez. AutoCAD’de <b>CONVTOMESH</b> ile mesh’e çevirip öyle kaydedin.', 'HATCH, LEADER, resim gibi bazı nesneler çevrilmez. Sonuçtaki <b>“Dönüştürülemeyen”</b> satırını mutlaka okuyun.', 'Yalnız Model sekmesi çevrilir. Kapalı/dondurulmuş katmanlar kapalı gelir.'].concat(touch ? ['80 MB üzeri DXF’leri bilgisayarda çevirin.'] : []);
+  const wB = ['Önce AutoCAD’de <b>SAVEAS → AutoCAD 2018 DXF</b> ile kaydedin. <b>DWG</b> doğrudan okunamaz.', '<b>3D katı (3DSOLID)</b> nesneler çevrilmez. AutoCAD’de <b>CONVTOMESH</b> ile mesh’e çevirip öyle kaydedin.', 'HATCH, LEADER, resim gibi bazı nesneler çevrilmez. Sonuçtaki <b>“Dönüştürülemeyen”</b> satırını mutlaka okuyun.', 'Yalnız Model sekmesi çevrilir. Kapalı/dondurulmuş katmanlar kapalı gelir.'].concat(touch ? ['80 MB üzeri DXF’leri bilgisayarda çevirin.'] : []);
   const wC = ['Çıktı üçgen ağdır (mesh); Rhino’da düzenlenebilir katı/yüzey olmaz.', 'Rhino dosyasında yüzeyler tek blok içindedir; bloğu patlatmayın (büyük koordinatta hassasiyet düşebilir).', 'DXF’i AutoCAD’de açınca <b>ZOOM → E</b> yazın. Yazı boyutları farklı olabilir.', 'Çıktıyı açıp kontrol etmeden başkasına, üretime ya da aplikasyona vermeyin.'];
   const S1 = $('cvStep1'), S2 = $('cvStep2');
   const kindOf = n => /\.3dm$/i.test(n) ? '3dm' : /\.dxf$/i.test(n) ? 'dxf' : /\.hc3dm$/i.test(n) ? 'hc3dm' : /\.dwg$/i.test(n) ? 'dwg' : '';
@@ -5891,14 +5841,14 @@ document.querySelectorAll('#mapCtl .mc').forEach(b => b.classList.toggle('on', b
 /* ---- Ayarlar ---- */
 function hcAbout() {
   const D = (t, body, open) => '<details class="tsd"' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="tb" style="font-size:13.5px;line-height:1.5">' + body + '</div></details>';
-  openSheet('<h2>ℹ️ Hakkında · Lisanslar · Yasal <span class="x">✕</span></h2>' +
+  openSheet('<h2>ℹ️ Hakkında · Telif · Lisanslar · Yasal <span class="x">✕</span></h2>' +
     '<div class="msg"><b>HC 3DM CAD Görüntüleyici</b><br>Sürüm: <b>' + OFF_VER + '</b><br>© 2026 HC 3DM. Tüm hakları saklıdır.</div>' +
-    D('Sorumluluk reddi', 'Dönüştürme, dışa aktarma, ölçü ve koordinat işlevleri olduğu gibi sunulur. Uygulama, çıkan sonuçların doğruluğu, eksiksizliği ya da bir amaca uygunluğu konusunda <b>hiçbir sorumluluk kabul etmez</b>. Sonuçları kontrol etmek ve orijinal dosyaları saklamak kullanıcının sorumluluğundadır; uygulamadan kaynaklanabilecek hatalar dahil tüm sorumluluk kullanıcıdadır.', true) +
-    D('Marka bildirimi', '<b>Rhino®</b> ve <b>Rhinoceros®</b>, Robert McNeel &amp; Associates şirketinin tescilli markalarıdır. Bu uygulama McNeel ile bağlantılı değildir; McNeel tarafından geliştirilmemiş, onaylanmamış ya da desteklenmemiştir. “Rhino” adı yalnızca uygulamanın açabildiği dosya türünü (.3dm) belirtmek için anılır. DXF dönüştürücü, Autodesk’in kamuya açık DXF biçim belgelerine göre bu uygulamaya özgü yazılmıştır; DWG dosyaları doğrudan okunmaz.<br><br>AutoCAD, DWG ve DXF (Autodesk), Google Haritalar (Google), Apple Haritalar (Apple), WhatsApp (Meta), Windows ve Edge (Microsoft), Chrome (Google) ve Total Station rehberinde geçen cihaz markaları ile model adları ilgili sahiplerinin markalarıdır; yalnızca bilgilendirme amacıyla anılır, bağlantı ya da onay ima etmez.') +
-    D('Kullanılan açık kaynak yazılımlar', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma ve yazma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
+    D('Telif hakkı', '• Bu uygulamanın tasarımı, arayüzü, adı ve <b>özgün kodu</b> HC 3DM’ye aittir; izinsiz kopyalanamaz, değiştirilerek ya da olduğu gibi yeniden dağıtılamaz.<br>• Uygulamanın içinde kullanılan üçüncü kişi yazılımları ve veriler kendi lisanslarıyla kullanılır; ayrıntısı aşağıdaki “Açık kaynak yazılımlar” ve “Harita ve veri kaynakları” bölümlerindedir.<br>• Açtığınız, dönüştürdüğünüz ya da dışa aktardığınız <b>dosyaların telif hakkı kendi sahiplerine aittir</b>. Uygulama bu dosyalar üzerinde hak iddia etmez; dosyaları işleme, dönüştürme ve paylaşma hakkına sahip olmak <b>kullanıcının sorumluluğundadır</b>.<br>• Üçüncü kişilere ait projeleri, çizimleri ya da verileri izinsiz kopyalamak, dönüştürmek veya paylaşmak yasal sorun doğurabilir.', true) +
+    D('Açık kaynak yazılımlar ve lisansları', '• <b>three.js</b> – MIT lisansı – © Three.js Authors<br>• <b>rhino3dm</b> (.3dm okuma ve yazma) – MIT lisansı – © Robert McNeel &amp; Associates<br>• <b>MapLibre GL JS</b> (harita) – BSD 3-Clause – © MapLibre katkıda bulunanları<br>• <b>earcut</b> – ISC lisansı – © Mapbox<br>• <b>fflate</b> (sıkıştırma) – MIT lisansı – © Arjun Barrett<br><br><i>MIT lisansı özeti:</i> Yazılımın bir kopyasını edinen herkes, yazılımı kısıtlama olmadan kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir; yeter ki yukarıdaki telif hakkı bildirimi ve bu izin bildirimi korunsun. Yazılım “olduğu gibi”, hiçbir garanti verilmeden sunulur. Tam lisans metinleri ilgili projelerin açık kaynak sayfalarındadır.') +
     D('Harita ve veri kaynakları', '• Harita verisi: © OpenStreetMap katkıda bulunanları (ODbL)<br>• Vektör harita: OpenFreeMap, OpenMapTiles ve OpenStreetMap verisi<br>• Uydu görüntüsü: Esri World Imagery (© Esri ve veri sağlayıcıları)<br>• Arazi: © OpenTopoMap (CC-BY-SA), veri © OpenStreetMap<br>• Yol tarifi: OSRM ve OpenStreetMap Almanya (FOSSGIS) servisleri<br><br>Bu servisler üçüncü kişilere aittir ve kendi kullanım şartlarına tabidir; sürekliliği ya da doğruluğu garanti edilmez, istedikleri zaman değişebilir ya da kapanabilir.') +
-    D('Sorumluluk reddi', 'Uygulama “olduğu gibi” sunulur; hiçbir açık ya da örtülü garanti verilmez. Aplikasyon, koordinat dönüşümü, ölçü, alan, yol tarifi ve konum sonuçları yardımcı bilgidir. Kesin ölçü ve inşaat işlerinde sonuçlar mutlaka resmî yöntemlerle ve kalibre cihazlarla <b>kullanıcı tarafından doğrulanmalıdır</b>. Uygulamanın kullanımından ya da kullanılamamasından doğabilecek zararlardan, yasaların izin verdiği ölçüde, geliştirici sorumlu tutulamaz. Dosyalarınızın yedeğini almak sizin sorumluluğunuzdadır.') +
-    D('Gizlilik', '• Açtığınız .3dm / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
+    D('Dosya biçimleri ve markalar', '• <b>.3dm</b> dosyaları, MIT lisanslı açık kaynak <b>rhino3dm</b> kitaplığı ile okunur ve yazılır. <b>Rhino®</b> ve <b>Rhinoceros®</b>, Robert McNeel &amp; Associates şirketinin tescilli markalarıdır; bu uygulama McNeel ile bağlantılı değildir, onun tarafından geliştirilmemiş, onaylanmamış ya da desteklenmemiştir. “Rhino” adı yalnızca dosya türünü belirtmek için anılır.<br>• <b>DXF</b> dosyaları, Autodesk’in kamuya açık DXF biçim belgelerine göre bu uygulamaya özgü yazılmış okuyucu ile işlenir. <b>DWG</b> biçimi (Autodesk) doğrudan okunmaz; DWG için AutoCAD’de DXF olarak kaydetmeniz gerekir.<br>• <b>.hc3dm</b> bu uygulamanın kendi hafif dosya biçimidir.<br>• AutoCAD, DWG ve DXF (Autodesk), Google Haritalar ve Chrome (Google), Apple Haritalar (Apple), WhatsApp (Meta), Windows ve Edge (Microsoft) adları ilgili sahiplerinin markalarıdır; yalnızca bilgilendirme amacıyla anılır, bağlantı ya da onay ima etmez.') +
+    D('Sorumluluk reddi', 'Uygulama “olduğu gibi” sunulur; hiçbir açık ya da örtülü garanti verilmez. Dönüştürme, dışa aktarma, ölçü, alan, aplikasyon, koordinat dönüşümü, yol tarifi ve konum sonuçları <b>yardımcı bilgidir</b>; doğruluğu, eksiksizliği ya da bir amaca uygunluğu garanti edilmez. Dönüştürme ve dışa aktarmalarda eksik ya da hatalı çıkabilecek nesneleri tespit etmek, kesin ölçü ve inşaat işlerinde sonuçları resmî yöntemlerle ve kalibre cihazlarla doğrulamak ve orijinal dosyaları yedeklemek <b>kullanıcının sorumluluğundadır</b>. Uygulamanın kullanımından ya da kullanılamamasından doğabilecek zararlardan, yasaların izin verdiği ölçüde, geliştirici sorumlu tutulamaz; uygulamadan kaynaklanabilecek hatalar dahil tüm sorumluluk kullanıcıdadır.') +
+    D('Gizlilik', '• Açtığınız .3dm / .dxf / .hc3dm dosyaları ve aplikasyon kayıtlarınız <b>cihazınızda</b> işlenir; sunucuya gönderilmez.<br>• Kullanım sayacı yalnızca cihaza verilen rastgele bir kodu ve zamanı tutar; ad, telefon, e-posta ya da konum toplanmaz. Sayaç sunucusu (Google Firebase) bağlantı gereği teknik kayıt tutabilir.<br>• Harita ve yol tarifi kullanırken ilgili servislere harita parçası ve rota istekleri gider (yol tarifinde başlangıç ve hedef koordinatları dahil); bu servisler IP adresinizi görebilir.<br>• Ayarlar bölümünde yer alan tercihler cihazınızın tarayıcı belleğinde saklanır.'));
 }
 $('tSet').onclick = () => {
   openSheet('<h2>⚙️ Ayarlar <span class="x">✕</span></h2>' +
@@ -9898,8 +9848,6 @@ ${functionBody}
     el.addEventListener('pointercancel', () => { y0 = null; });
   };
   zone(g('hcPull'), 1); zone(g('hcPullB'), -1);
-  const ct = g('coordTxt');
-  if (ct && window.MutationObserver) new MutationObserver(() => { if (sync() && root.classList.contains('hcHD')) { root.classList.remove('hcHD'); last = Date.now(); } }).observe(ct, { childList: true, characterData: true, subtree: true });
   addEventListener('resize', sync); addEventListener('orientationchange', sync);
   sync();
   setInterval(() => {
